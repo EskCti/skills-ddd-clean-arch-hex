@@ -60,7 +60,7 @@ Variáveis:
 
 Job opcional `memory-check` no `ci.yml` (ver `cicd-pattern-rs.md`):
 
-- Roda em PRs que tocam `crates/**`, `Cargo.toml`, `tests/**`
+- Roda no **schedule noturno**, via **`workflow_dispatch`** e em PRs com label **`epic`**, **`release`** ou **`memory-check`** (não em todo PR)
 - Usa `rust-toolchain: nightly` só nesse job
 - Não substitui `cargo test` normal — complementa
 
