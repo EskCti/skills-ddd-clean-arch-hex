@@ -4,41 +4,73 @@ Path: `crates/api/src/modules/customers/interfaces/http/handlers.rs`
 
 ## Regra central
 
-Handler **fino**: extrai `State<AppState>`, resolve o use case (com o port `Arc<dyn ...>` já injetado no `AppState`) e mapeia `Result<_, Vec<DomainError>>` → HTTP. **Sem** validar VOs, **sem** sqlx, **sem** regras de negócio.
+Handler **fino**: extrai `State<AppState>`, resolve o use case (com o port `Arc<dyn ...>` já injetado no `AppState` no composition root) e mapeia `DomainResult<_>` → HTTP tipado. **Sem** validar VOs, **sem** sqlx, **sem** regras de negócio.
 
-`AppState` expõe os ports construídos na infraestrutura (ver `backend-data-rs`):
+## AppState (composition root)
+
+`AppState` expõe os ports construídos na infraestrutura (ver `backend-data-rs`). O handler **não** recebe `PgPool` nem instancia repositório:
 
 ```rust
+use std::sync::Arc;
+
+use crate::modules::customers::domain::ports::CustomerRepository;
+
 #[derive(Clone)]
 pub struct AppState {
     pub repository: Arc<dyn CustomerRepository>,
 }
 ```
 
+## Resposta de erro tipada
+
+Evite `Json<serde_json::Value>`: use um struct serializável e `StatusCode`.
+
+```rust
+use axum::http::StatusCode;
+use axum::Json;
+use serde::Serialize;
+use shared_kernel::DomainErrors;
+
+#[derive(Serialize)]
+pub struct ErrorResponse {
+    pub errors: Vec<String>,
+}
+
+fn error_response(status: StatusCode, errors: &DomainErrors) -> (StatusCode, Json<ErrorResponse>) {
+    let messages = errors.iter().map(|e| e.message().to_string()).collect();
+    (status, Json(ErrorResponse { errors: messages }))
+}
+```
+
 ## Create — 201 / 400 com lista completa (§5.1)
 
 ```rust
-use axum::{Json, State};
-use serde_json::json;
-use shared_kernel::{DomainError, Result};
+use axum::extract::State;
+use axum::http::StatusCode;
+use axum::Json;
+use serde::Serialize;
 
 use crate::AppState;
 use crate::modules::customers::application::{CreateCustomer, CreateCustomerInput};
 
-fn bad_request(errors: &[DomainError]) -> (u16, Json<serde_json::Value>) {
-    (400, Json(json!({ "errors": errors.iter().map(|e| e.0).collect() })))
+#[derive(Serialize)]
+pub struct CustomerResponse {
+    pub id: String,
 }
 
 pub async fn create_customer(
-    state: State<AppState>,
-    input: Json<CreateCustomerInput>,
-) -> (u16, Json<serde_json::Value>) {
+    State(state): State<AppState>,
+    Json(input): Json<CreateCustomerInput>,
+) -> Result<(StatusCode, Json<CustomerResponse>), (StatusCode, Json<ErrorResponse>)> {
     let use_case = CreateCustomer {
-        repository: state.repository,
+        repository: state.repository.clone(),
     };
-    match use_case.execute(input.value).await {
-        Ok(customer) => (201, Json(json!({ "id": customer.id().as_str() }))),
-        Err(errors) => bad_request(errors.as_slice()),
+    match use_case.execute(input).await {
+        Ok(customer) => Ok((
+            StatusCode::CREATED,
+            Json(CustomerResponse { id: customer.id().as_str().to_string() }),
+        )),
+        Err(errors) => Err(error_response(StatusCode::BAD_REQUEST, &errors)),
     }
 }
 ```
@@ -48,17 +80,32 @@ pub async fn create_customer(
 ## Find by id — 200 / 404
 
 ```rust
+use axum::extract::{Path, State};
+use axum::http::StatusCode;
+use axum::Json;
+use shared_kernel::{DomainError, DomainErrors};
+use uuid::Uuid;
+
+use crate::AppState;
+use crate::modules::customers::application::FindCustomerById;
+
 pub async fn find_customer_by_id(
-    state: State<AppState>,
-    id: Path<Uuid>,
-) -> (u16, Json<serde_json::Value>) {
+    State(state): State<AppState>,
+    Path(id): Path<Uuid>,
+) -> Result<(StatusCode, Json<CustomerResponse>), (StatusCode, Json<ErrorResponse>)> {
     let query = FindCustomerById {
-        repository: state.repository,
+        repository: state.repository.clone(),
     };
-    match query.execute(id.value).await {
-        Ok(Some(customer)) => (200, Json(json!({ "id": customer.id().as_str() }))),
-        Ok(None) => (404, Json(json!({ "errors": ["customer not found"] }))),
-        Err(errors) => bad_request(errors.as_slice()),
+    match query.execute(id).await {
+        Ok(Some(customer)) => Ok((
+            StatusCode::OK,
+            Json(CustomerResponse { id: customer.id().as_str().to_string() }),
+        )),
+        Ok(None) => Err(error_response(
+            StatusCode::NOT_FOUND,
+            &DomainErrors::single(DomainError::new("customer not found")),
+        )),
+        Err(errors) => Err(error_response(StatusCode::BAD_REQUEST, &errors)),
     }
 }
 ```
@@ -71,6 +118,7 @@ Adapters nunca deixam sqlx vazar para o handler: erros de infraestrutura viram `
 
 - ❌ Validar VOs ou construir entidades no handler — isso é do use case (`core-use-case-rs`).
 - ❌ Chamar `sqlx` / `PgPool` em `interfaces/http` — persistência só em `infrastructure` (`backend-data-rs`).
+- ❌ Retornar `Json<serde_json::Value>` genérico quando um struct tipado resolve (perde segurança de tipos e OpenAPI).
 - ❌ Retornar só `errors[0]` ou `message` única quando o domínio devolveu várias.
 - ❌ Retornar `500` com mensagens de infraestrutura (stack trace, SQL) no corpo.
-- ❌ Lógica de mapeamento duplicada por handler — reutilizar `bad_request`/helpers.
+- ❌ Lógica de mapeamento duplicada por handler — reutilizar `error_response`.
