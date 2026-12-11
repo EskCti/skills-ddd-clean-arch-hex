@@ -73,7 +73,7 @@ Marque **sim** em todos antes de abrir o [Tutorial 02](./02-fullstack-project-se
 ## Trilha mínima (pleno, 1–2 dias)
 
 1. [README](./README.md) (esta página) — DDD vs CA + checklist.
-2. [Tutorial 01](./01-pipeline-discovery-planning.md) — rodar agents 1→5 na ordem da tabela acima.
+2. [Tutorial 01](./01-pipeline-discovery-planning.md) (legado) **ou** [Tutorial 05](./05-analise-greenfield.md) (produto novo) — rodar os agents na ordem da tabela acima.
 3. Validar [checklist](#checklist-antes-do-código).
 4. [Tutorial 02](./02-fullstack-project-setup.md) → tutorial da stack ([dotnet-cs-vue-android](./stacks/dotnet-cs-vue-android.md) no RetailOps).
 5. Por épico: [Tutorial 04](./04-ciclo-completo-openspec.md) (comandos OpenSpec) ou agents diretos do backlog.
@@ -88,7 +88,8 @@ Marque **sim** em todos antes de abrir o [Tutorial 02](./02-fullstack-project-se
 
 | # | Tutorial | Conteúdo |
 |---|----------|----------|
-| [01](./01-pipeline-discovery-planning.md) | Pipeline de Requisitos e Planejamento | `req-discovery` → `req-ddd-modeling` → `req-migration-strategy` → **`delivery-profile.md`** → `req-agile-planning` → **`backlog.md`** |
+| [01](./01-pipeline-discovery-planning.md) | Pipeline de Requisitos e Planejamento (legado) | `req-discovery` → `req-ddd-modeling` → `req-migration-strategy` → **`delivery-profile.md`** → `req-agile-planning` → **`backlog.md`** |
+| [05](./05-analise-greenfield.md) | Análise de Produto Novo (greenfield) | `requirements-elicitation` → `stakeholder-analysis` → `nfr-specialist` → `req-ddd-modeling` → stories/priorização/rastreabilidade/DoR → **`backlog.md`** |
 
 ### Fase 2 — Full-Stack (escolher combinação)
 
@@ -196,6 +197,8 @@ Implementação por BC (inside-out) + testes
 │                                                                                  │
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+> **Produto novo (greenfield)**: substitua o bloco de legado por `requirements-elicitation` → `stakeholder-analysis` → `nfr-specialist` → `req-ddd-modeling` — ver [Tutorial 05](./05-analise-greenfield.md).
 
 ---
 

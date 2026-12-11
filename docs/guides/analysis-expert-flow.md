@@ -6,6 +6,15 @@ Como os agentes devem **sempre** consultar as skills especialistas de `analyse/`
 
 Índice geral das skills: [`skills-inventory.md`](skills-inventory.md) §11 · Fluxo macro: [`workflow-req-to-dev.md`](workflow-req-to-dev.md) · Templates: [`../../references/templates-luiza-silva.md`](../../references/templates-luiza-silva.md).
 
+## Duas trilhas: legado e produto novo
+
+| Trilha | Quando | Sequência | Exemplo |
+|--------|--------|-----------|---------|
+| **Legado** | existe sistema para analisar | `req-discovery` → `legacy-code-analyzer` / `domain-model-extractor` / `architecture-assessment` / `migration-strategy-advisor` → `req-ddd-modeling` → `req-agile-planning` | [Tutorial 01](../tutorial/01-pipeline-discovery-planning.md) |
+| **Produto novo (greenfield)** | não existe código; requisitos vêm de pessoas/mercado | `requirements-elicitation` → `stakeholder-analysis` → `nfr-specialist` → `req-ddd-modeling` → `user-story-generator` → `prioritization-agent` → `traceability-matrix-builder` → `validation-quality-gate` → `req-agile-planning` | [Tutorial 05](../tutorial/05-analise-greenfield.md) |
+
+> Em greenfield, `legacy-code-analyzer`, `domain-model-extractor` e `migration-strategy-advisor` **não se aplicam**. `architecture-assessment` pode ser usado como revisão da arquitetura **proposta**.
+
 ---
 
 ## Visão geral
@@ -40,8 +49,8 @@ As fases `req-*` permanecem como **orquestração**; `analyse/*` são as **espec
 | Preparar entrevistas/workshops | `requirements-elicitation` | antes de conversar com stakeholders | Roteiro (T01) |
 | Mapear quem decide e quem é afetado | `stakeholder-analysis` | início do projeto | Matriz poder × interesse |
 | Extrair requisitos/regras do legado | `legacy-code-analyzer` | há sistema existente | RFs + regras (T03/T05) |
-| Extrair modelo de domínio do legado | `domain-model-extractor` | antes de modelar DDD | BCs, entidades, VOs, linguagem ubíqua |
-| Avaliar aderência arquitetural | `architecture-assessment` | antes de plano de modernização | Diagnóstico de acoplamento/coesão/violações |
+| Extrair modelo de domínio do legado | `domain-model-extractor` | legado: antes de modelar DDD (greenfield: use `req-ddd-modeling`) | BCs, entidades, VOs, linguagem ubíqua |
+| Avaliar aderência arquitetural | `architecture-assessment` | legado: antes de modernizar; greenfield: revisão da arquitetura proposta (opcional) | Diagnóstico de acoplamento/coesão/violações |
 | Definir RNFs mensuráveis | `nfr-specialist` | levantamento e decisões de arquitetura | Métricas de desempenho/segurança/etc. |
 | Escolher estratégia de migração | `migration-strategy-advisor` | legado a modernizar | Strangler Fig / ACL / riscos (T09) |
 | Escrever User Stories | `user-story-generator` | montar backlog | Stories Given/When/Then (T04) |
@@ -63,6 +72,8 @@ As fases `req-*` permanecem como **orquestração**; `analyse/*` são as **espec
 5. **`nfr-specialist`** → define RNFs mensuráveis.
 
 Saída consumida por `req-discovery` e `req-ddd-modeling` (ver [`workflow-req-to-dev.md`](workflow-req-to-dev.md)).
+
+> **Produto novo (greenfield)**: não há `req-discovery` nem análise de código. Comece por `requirements-elicitation` + `stakeholder-analysis`, siga com `nfr-specialist`, e entregue a descrição/requisitos ao `req-ddd-modeling`. Pule a Fase 2.5. Fluxo completo: [Tutorial 05](../tutorial/05-analise-greenfield.md).
 
 ### Fase 2 — Planejamento
 
@@ -123,6 +134,8 @@ As `analyse/*` são garantidas em quatro pontos, para que nenhum agente as ignor
 
 - Inventário: [`skills-inventory.md`](skills-inventory.md).
 - Fluxo macro: [`workflow-req-to-dev.md`](workflow-req-to-dev.md).
-- Templates T01–T11: [`../../references/templates-luiza-silva.md`](../../references/templates-luiza-silva.md).
+- Greenfield (produto novo): [`../tutorial/05-analise-greenfield.md`](../tutorial/05-analise-greenfield.md).
+- Legado: [`../tutorial/01-pipeline-discovery-planning.md`](../tutorial/01-pipeline-discovery-planning.md).
+- Templates T01–T12: [`../../references/templates-luiza-silva.md`](../../references/templates-luiza-silva.md).
 - Convenções globais: [`../../skills-standards.md`](../../skills-standards.md).
 - Skills: [`../../analyse/`](../../analyse/).
