@@ -125,13 +125,95 @@ Além das skills, o repositório traz **agentes de papel** em `.opencode/agent/`
 | `ddd-implementer` | implementação inside-out + testes |
 | `quality-reviewer` | gate de qualidade/CI/review (read-only) |
 
-Use `ddd-lead` como agente principal ou acione um subagente com `@analysis-specialist`, `@domain-architect`, etc. Em outros projetos:
+> **Regra**: `ddd-lead` orquestra; os subagentes executam uma fase. Análise/planejamento **não escrevem código**; implementação **não inventa arquitetura**; revisão é **read-only**.
+
+Use `ddd-lead` como agente principal **ou** acione um subagente com `@analysis-specialist`, `@domain-architect`, etc. Em outros projetos:
 
 ```bash
 node scripts/install-agents.mjs --target=../meu-projeto
 ```
 
 Detalhes, permissões e contrato: [`docs/guides/agents.md`](docs/guides/agents.md).
+
+#### Exemplo 1 — Legado: do código ao backlog
+
+```text
+@analysis-specialist Analise o sistema legado em `/caminho/do/sistema` (ou URL).
+Use a trilha de legado: req-discovery, legacy-code-analyzer, domain-model-extractor,
+architecture-assessment e nfr-specialist. Gere docs/discovery/<sistema>/ com
+requirements.md e ddd-analysis.md, registre dúvidas (T07) e não altere código.
+```
+
+```text
+@domain-architect A partir de docs/discovery/<sistema>/, modele BCs, entidades, VOs e
+context map. Avalie a arquitetura e, por ser legado, inclua estratégia de migração
+(Strangler/ACL). Gere docs/modeling/<projeto>/.
+```
+
+```text
+@delivery-planner A partir do modelo, gere stories com Given/When/Then, priorização
+MoSCoW, matriz de rastreabilidade e DoR. Gere docs/planning/<projeto>/backlog.md com
+Agent + Prompt por task.
+```
+
+```text
+@ddd-implementer Implemente a task <ID> do backlog (BC <BC>, stack <stack>) seguindo
+as skills da camada. Rode testes e coverage. Não invente arquitetura.
+```
+
+#### Exemplo 2 — Produto novo (greenfield): da ideia ao backlog
+
+```text
+@ddd-lead Quero criar o <produto> — <descrição em 1-2 frases>. É produto novo, sem
+legado. Siga a trilha greenfield do Tutorial 05: elicitação + stakeholders + NFR →
+DDD → stories/priorização/rastreabilidade/DoR → backlog. Pare em cada gate para eu
+aprovar.
+```
+
+Ou, para controlar a fase de análise:
+
+```text
+@analysis-specialist Elicite requisitos do produto <nome> a partir de <notas/briefing>.
+Monte stakeholders (poder × interesse), RNFs mensuráveis e requisitos RF/RNF/RN.
+Gere docs/discovery/<projeto>/ e pergunte o que faltar em vez de assumir.
+```
+
+#### Exemplo 3 — Feature em projeto existente
+
+```text
+@ddd-lead Quero adicionar <feature> ao BC <BC> do projeto <nome>. Leia AGENTS.md e
+docs/planning/<projeto>/backlog.md. Se a feature não estiver no backlog, atualize-o
+(delivery-planner) antes de implementar; depois use ddd-implementer e quality-reviewer.
+```
+
+#### Exemplo 4 — Revisão antes do merge
+
+```text
+@quality-reviewer Revise a branch <branch> (ou PR #<n>) contra o backlog e o DoD do
+épico. Verifique fronteiras de camada, Result/DomainResult, testes/coverage, E2E e CI.
+Liste achados por severidade com arquivo:linha e dê um veredito. Não edite arquivos.
+```
+
+#### Como aprender a usar (trilha prática)
+
+| Tempo | O que fazer | Onde |
+|-------|-------------|------|
+| 10 min | Leia esta seção + [`docs/guides/agents.md`](docs/guides/agents.md) | contrato e permissões |
+| 30 min | Rode o fluxo greenfield com `@ddd-lead` em um produto fictício | [Tutorial 05](docs/tutorial/05-analise-greenfield.md) |
+| 1 h | Rode a análise de legado com `@analysis-specialist` em um repo pequeno | [Tutorial 01](docs/tutorial/01-pipeline-discovery-planning.md) |
+| 2 h | Implemente um BC com `@ddd-implementer` seguindo o backlog | [Rust + Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md) (ou outra stack) |
+| 15 min | Rode `@quality-reviewer` antes do merge e compare com o DoD | [skills-standards](skills-standards.md#epic-definition-of-done-todas-as-stacks) |
+
+> Você **não precisa decorar skills**. Comece pelo `ddd-lead` e deixe ele escolher/delegar. Quando quiser controle fino, chame o subagente da fase (ex.: `@analysis-specialist`).
+
+#### Dicas de prompt para agentes
+
+- **Objetivo** + **artefato esperado** ("gere `backlog.md`", "revise a branch X").
+- **Entradas**: URL/path, docs existentes, backlog, branch/PR.
+- **Restrições**: stack, BC, "não altere código", "não commite".
+- **Critério de parada**: "pare após gerar X e me mostre para aprovação".
+- **Evidência**: peça `arquivo:linha`, IDs RF/RN, templates T01–T12.
+- **Dúvida**: prefira que o agente pergunte a assumir.
 
 > Depois de adicionar/editar agentes, **reinicie o opencode** (config não é hot-reloaded).
 
