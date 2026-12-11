@@ -25,6 +25,7 @@ O objetivo é oferecer um conjunto de instruções reutilizáveis para agentes q
 ## Documentação de referência
 
 - [Como usar (comece aqui)](#como-usar-comece-aqui) — fluxo por fase, prompts de exemplo e exemplo Rust (Axum + Dioxus).
+- [Agentes prontos (opencode)](docs/guides/agents.md) — agentes de papel (`ddd-lead`, analista, arquiteto, planejador, implementador, revisor) e instalação.
 - [Inventário de Skills](docs/guides/skills-inventory.md) — levantamento por categoria, stack e papel.
 - [Fluxo Requisito → Análise → Planejamento → Desenvolvimento](docs/guides/workflow-req-to-dev.md) — como encadear as skills da descoberta à entrega.
 - [Fluxo de Análise Especialista (`analyse/*`)](docs/guides/analysis-expert-flow.md) — como os agentes sempre consultam as skills especialistas.
@@ -110,6 +111,29 @@ Passo a passo completo, com comandos, árvore de arquivos e prompts por skill: *
 - Convenções: [`skills-standards.md`](skills-standards.md).
 
 > Para projetos existentes, use `config-agents-md` no modo **preserve** e entre por mudanças OpenSpec — ver [workflow requisito → dev](docs/guides/workflow-req-to-dev.md).
+
+### Agentes prontos (opencode)
+
+Além das skills, o repositório traz **agentes de papel** em `.opencode/agent/` para orquestrar o fluxo:
+
+| Agente | Papel |
+|--------|-------|
+| `ddd-lead` | orquestra análise → modelagem → planejamento → implementação → qualidade |
+| `analysis-specialist` | requisitos/stakeholders/NFR/legado/greenfield (só `docs/`) |
+| `domain-architect` | DDD, arquitetura, migração e topologia (só `docs/`) |
+| `delivery-planner` | stories, priorização, rastreabilidade, DoR e backlog (`docs/`, `openspec/`) |
+| `ddd-implementer` | implementação inside-out + testes |
+| `quality-reviewer` | gate de qualidade/CI/review (read-only) |
+
+Use `ddd-lead` como agente principal ou acione um subagente com `@analysis-specialist`, `@domain-architect`, etc. Em outros projetos:
+
+```bash
+node scripts/install-agents.mjs --target=../meu-projeto
+```
+
+Detalhes, permissões e contrato: [`docs/guides/agents.md`](docs/guides/agents.md).
+
+> Depois de adicionar/editar agentes, **reinicie o opencode** (config não é hot-reloaded).
 
 ## Estrutura de Skills
 
