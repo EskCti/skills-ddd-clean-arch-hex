@@ -20,4 +20,4 @@ pub enum ApiError {
 
 ## Integração com ports
 
-- Repository port (`domain/ports/repository.rs`) é implementado pelo `ApiClient` (adapter), convertendo `ApiError` → `shared_kernel::Result`.
+- Repository port (`domain/ports/repository.rs`) é implementado pelo `ApiClient` (adapter), convertendo `ApiError` → `shared_kernel::DomainResult`.

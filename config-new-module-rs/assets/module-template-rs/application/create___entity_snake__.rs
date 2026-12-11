@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use shared_kernel::{Result, UseCase};
+use shared_kernel::{DomainResult, UseCase};
 
 use super::dto::{Create__Entity__Input, __Entity__Output};
 use crate::modules::__BC__::domain::ports::__Entity__Repository;
@@ -18,7 +18,7 @@ impl Create__Entity__ {
 
 #[async_trait]
 impl UseCase<Create__Entity__Input, __Entity__Output> for Create__Entity__ {
-    async fn execute(&self, _input: Create__Entity__Input) -> Result<__Entity__Output> {
+    async fn execute(&self, _input: Create__Entity__Input) -> DomainResult<__Entity__Output> {
         todo!("implement via core-use-case-rs")
     }
 }

@@ -3,7 +3,7 @@
 Path: `crates/api/src/modules/customers/domain/value_objects/email.rs`
 
 ```rust
-use shared_kernel::{Result, DomainError, ValueObject};
+use shared_kernel::{DomainError, DomainErrors, DomainResult, ValueObject};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Email(String);
@@ -11,17 +11,17 @@ pub struct Email(String);
 impl ValueObject for Email {}
 
 impl Email {
-    pub fn try_new(raw: &str) -> Result<Self> {
+    pub fn try_new(raw: &str) -> DomainResult<Self> {
         let trimmed = raw.trim().to_lowercase();
-        let mut errors = Vec::new();
+        let mut errors = DomainErrors::new();
         if trimmed.is_empty() {
-            errors.push(DomainError::new("email must not be blank"));
+            errors.add(DomainError::new("email must not be blank"));
         }
         if !trimmed.contains('@') {
-            errors.push(DomainError::new("invalid email format"));
+            errors.add(DomainError::new("invalid email format"));
         }
         if !errors.is_empty() {
-            return Result::Err(errors);
+            return Err(errors);
         }
         Ok(Self(trimmed))
     }

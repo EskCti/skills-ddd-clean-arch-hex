@@ -1,14 +1,14 @@
 ---
 name: frontend-repository-leptos
 stack: rust
-description: Criar repositório HTTP Leptos com reqwest, DTO serde e mapeamento para entidades de domínio com Result. Usar quando o pedido envolver repository Leptos, adapter HTTP no frontend Rust ou integração com API Axum no crate web-leptos.
+description: Criar repositório HTTP Leptos com reqwest, DTO serde e mapeamento para entidades de domínio com DomainResult. Usar quando o pedido envolver repository Leptos, adapter HTTP no frontend Rust ou integração com API Axum no crate web-leptos.
 ---
 
 # Frontend Repository (Leptos)
 
 ## Overview
 
-Implementar `domain/ports` em `infrastructure/http_repository.rs` usando `reqwest` + `serde`. Mapear DTOs JSON para entidades via `Customer::try_new()`. Tratar erros HTTP como `Result::Err`.
+Implementar `domain/ports` em `infrastructure/http_repository.rs` usando `reqwest` + `serde`. Mapear DTOs JSON para entidades via `Customer::try_new()`. Tratar erros HTTP como `Err(DomainErrors)`.
 
 ## Workflow
 

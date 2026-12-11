@@ -13,7 +13,7 @@ Traits em `domain/ports/repository.rs` — ex.: `CustomerRepository` em `modules
 ## Guidelines
 
 - Trait no **domínio**; implementação sqlx fica em `infrastructure::persistence::*Sqlx`.
-- Métodos async com `#[async_trait]` retornando `shared_kernel::Result`.
+- Métodos async com `#[async_trait]` retornando `shared_kernel::DomainResult`.
 - Nome do trait: `<Entity>Repository` (sem prefixo `I`).
 
 ## Workflow

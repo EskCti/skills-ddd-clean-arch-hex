@@ -10,7 +10,7 @@ resolver = "2"
 
 ## Contrato de erros compartilhado
 
-- `shared_kernel::Result<T>` com `Err(Vec<DomainError>)` em backend, web e mobile.
+- `shared_kernel::DomainResult<T>` com `Err(DomainErrors)` em backend, web e mobile.
 - API responde `400 { "errors": [...] }` — clientes (Leptos/Dioxus) preservam a lista.
 
 ## Geração de clientes

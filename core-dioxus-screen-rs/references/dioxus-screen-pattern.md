@@ -19,7 +19,6 @@ features/<bc>/presentation/
 use dioxus::prelude::*;
 use std::sync::Arc;
 use crate::features::customers::application::ListCustomers;
-use shared_kernel::Result as KResult;
 
 fn use_customer_list(uc: Arc<ListCustomers>) -> (Signal<Vec<CustomerItem>>, Signal<Vec<String>>, Signal<bool>) {
     let items: Signal<Vec<CustomerItem>> = use_signal(Vec::new);
@@ -30,8 +29,8 @@ fn use_customer_list(uc: Arc<ListCustomers>) -> (Signal<Vec<CustomerItem>>, Sign
         spawn(async move {
             let res = uc.execute().await;
             match res {
-                KResult::Ok(items) => items.set(items.map(|c| CustomerItem::from(c))),
-                KResult::Err(errors) => errors.set(errors.iter().map(|e| e.message().to_string()).collect()),
+                Ok(customers) => items.set(customers.into_iter().map(CustomerItem::from).collect()),
+                Err(found) => errors.set(found.iter().map(|e| e.message().to_string()).collect()),
             }
         });
     });

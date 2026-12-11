@@ -8,7 +8,7 @@ description: Criar formulários Leptos SSR com signals, Action/ServerFn ou submi
 
 ## Overview
 
-Criar formulários em `features/<bc>/presentation/form_page.rs` com signals para campos, submit async via UseCase e exibição de `Result::Err` completo. Validação de domínio delegada à entidade — erros de negócio exibidos na UI.
+Criar formulários em `features/<bc>/presentation/form_page.rs` com signals para campos, submit async via UseCase e exibição de `Err(DomainErrors)` completo. Validação de domínio delegada à entidade — erros de negócio exibidos na UI.
 
 ## Workflow
 

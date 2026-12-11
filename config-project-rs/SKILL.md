@@ -16,7 +16,7 @@ Bootstrap determinístico e idempotente: workspace Cargo com crate `shared-kerne
 project-root/
 ├── Cargo.toml                 # [workspace]
 ├── crates/
-│   ├── shared-kernel/         # Entity, ValueObject, Result, UseCase
+│   ├── shared-kernel/         # Entity, ValueObject, DomainResult, UseCase
 │   └── api/
 │       └── src/
 │           ├── main.rs

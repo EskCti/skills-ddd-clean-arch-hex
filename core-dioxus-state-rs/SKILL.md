@@ -15,7 +15,7 @@ Gerenciamento de estado global com **`use_signal` + `use_context`** compartilhad
 - Cada store é um struct com signals; registrado via `use_context_provider` no `app.rs`.
 - Consumidores usam `use_context::<Store>()`.
 - Persistência: `async-storage`/`dioxus-persistent` para manter token/tema entre sessões.
-- Stores expõem `Result` do domínio, nunca exceptions.
+- Stores expõem `DomainResult` do domínio, nunca exceptions.
 
 ## Exemplo
 

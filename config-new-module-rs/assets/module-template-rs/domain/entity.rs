@@ -1,4 +1,4 @@
-use shared_kernel::{Entity, EntityId, Result, DomainError};
+use shared_kernel::{DomainResult, Entity, EntityId};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct __Entity__ {
@@ -13,7 +13,7 @@ impl Entity for __Entity__ {
 }
 
 impl __Entity__ {
-    pub fn create(id: EntityId) -> Result<Self> {
+    pub fn create(id: EntityId) -> DomainResult<Self> {
         Ok(Self { id })
     }
 }

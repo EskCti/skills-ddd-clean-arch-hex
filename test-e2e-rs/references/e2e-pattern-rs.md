@@ -38,12 +38,11 @@ testcontainers = { version = "0.2" }
 ```rust
 use tower::ServiceExt;
 use serde_json::json;
-use shared_kernel::Result;
 
 use api::{router, AppState};
 
 #[tokio::test]
-async fn create_customer_then_get_and_validation_errors() -> Result<()> {
+async fn create_customer_then_get_and_validation_errors() -> Result<(), Box<dyn std::error::Error>> {
     let state = AppState {
         repository: repository_de_teste(),
     };

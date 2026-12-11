@@ -13,7 +13,7 @@ Use cases em `application/<verb>_<entity_snake>.rs` — struct `CreateCustomer` 
 ## Guidelines
 
 - Injetar `Arc<dyn CustomerRepository>` (port, não adapter concreto).
-- Orquestrar domínio; retornar `Result`.
+- Orquestrar domínio; retornar `DomainResult`.
 - Nome do use case **sem** sufixo `UseCase` redundante se o módulo já é `application` (`CreateCustomer`, não `CreateCustomerUseCase` — opcional, preferir nome curto).
 
 ## Workflow

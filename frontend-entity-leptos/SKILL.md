@@ -1,20 +1,20 @@
 ---
 name: frontend-entity-leptos
 stack: rust
-description: Criar entidades de domínio Leptos em Rust puro (sem leptos::*), com shared_kernel::Result e validações que acumulam erros. Usar quando o pedido envolver entidade de domínio Leptos, modelo de domínio Rust no frontend ou validação de domínio no crate web-leptos.
+description: Criar entidades de domínio Leptos em Rust puro (sem leptos::*), com shared_kernel::DomainResult e validações que acumulam erros. Usar quando o pedido envolver entidade de domínio Leptos, modelo de domínio Rust no frontend ou validação de domínio no crate web-leptos.
 ---
 
 # Frontend Entity (Leptos)
 
 ## Overview
 
-Criar entidades de domínio em Rust puro — **sem** dependências `leptos`, `reqwest` ou `serde`. Reutilizar `shared_kernel::Result<T>` do workspace (mesmo contrato do backend: `Err(Vec<DomainError>)`).
+Criar entidades de domínio em Rust puro — **sem** dependências `leptos`, `reqwest` ou `serde`. Reutilizar `shared_kernel::DomainResult<T>` do workspace (mesmo contrato do backend: `Err(DomainErrors)`).
 
 ## Guidelines
 
 - Entidades ficam em `features/<bc>/domain/entity.rs`.
-- Factory `try_new()` ou `create()` retornando `Result<Self>`.
-- Validações acumulam erros e retornam `Result::Err(errors)` — nunca `panic!` ou `unwrap` em validação.
+- Factory `try_new()` ou `create()` retornando `DomainResult<Self>`.
+- Validações acumulam erros e retornam `Err(errors)` (`DomainErrors`) — nunca `panic!` ou `unwrap` em validação.
 - Sem imports de `leptos::*` na camada domain.
 
 ## Workflow

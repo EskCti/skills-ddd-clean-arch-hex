@@ -1,7 +1,7 @@
 ---
 name: config-shared-core-rs
 stack: rust
-description: Gerenciar o Shared Kernel Rust (Entity, ValueObject, Result, UseCase). Usar quando o pedido envolver classes base transversais, Result tipado ou traits de aplicação no workspace Cargo.
+description: Gerenciar o Shared Kernel Rust (Entity, ValueObject, DomainResult, UseCase). Usar quando o pedido envolver classes base transversais, DomainResult tipado ou traits de aplicação no workspace Cargo.
 ---
 
 # Config Shared Core (Rust)
@@ -23,8 +23,8 @@ shared-kernel/
     ├── lib.rs
     ├── entity.rs       # trait Entity { fn id(&self) -> &EntityId; }
     ├── value_object.rs # trait ValueObject
-    ├── result.rs       # Result<T, E = DomainError>
-    ├── error.rs        # DomainError, AppError
+    ├── result.rs       # DomainResult<T> = std::result::Result<T, DomainErrors>
+    ├── error.rs        # DomainError, DomainErrors, AppError
     └── use_case.rs     # trait UseCase<Input, Output>
 ```
 
@@ -38,7 +38,7 @@ shared-kernel/
 ## References
 
 - `references/rust-namespace-layout.md` — layout modular obrigatório
-- `references/shared-patterns-rs.md` — Result, Entity, VO
+- `references/shared-patterns-rs.md` — DomainResult, Entity, VO
 - `../config-project-rs/assets/project-template-rs/crates/shared-kernel/` — template real do kernel copiado pelo bootstrap (`config-project-rs`)
 
 ## Global Standards

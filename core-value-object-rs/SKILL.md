@@ -1,7 +1,7 @@
 ---
 name: core-value-object-rs
 stack: rust
-description: Criar Value Objects Rust imutáveis com validação e shared_kernel::Result. Usar quando o pedido envolver VO, validação de domínio ou struct com invariantes em Rust.
+description: Criar Value Objects Rust imutáveis com validação e shared_kernel::DomainResult. Usar quando o pedido envolver VO, validação de domínio ou struct com invariantes em Rust.
 ---
 
 # Core Value Object (Rust)
@@ -13,7 +13,7 @@ VOs em `modules::<bc>::domain::value_objects::<name>.rs` — tipo exportado como
 ## Guidelines
 
 - Ler `references/value-object-pattern-rs.md` e `../config-shared-core-rs/references/rust-namespace-layout.md`.
-- Struct ou newtype com validação em `try_new` / `new` → `Result<Self>`.
+- Struct ou newtype com validação em `try_new` / `new` → `DomainResult<Self>`.
 - Implementar `shared_kernel::ValueObject`.
 - Um VO por arquivo (`email.rs` → `Email`).
 

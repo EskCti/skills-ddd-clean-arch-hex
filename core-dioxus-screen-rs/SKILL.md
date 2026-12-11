@@ -15,7 +15,7 @@ Criar telas (screens) Dioxus com separação estrita entre **UI** (`#[component]
 - Toda tela é um `#[component]` em `features/<bc>/presentation/`.
 - Estado reativo com `use_signal`/`use_memo`; efeitos via `use_effect`.
 - Listagens usam paginação e chamam o use case (nunca o repository).
-- O `Result` do domínio (`shared_kernel::Result<T>` — `Err(Vec<DomainError>)`) é exposto na tela: renderizar **toda** a lista de erros (`<For>`), nunca só o primeiro.
+- O `Result` do domínio (`shared_kernel::DomainResult<T>` — `Err(DomainErrors)`) é exposto na tela: renderizar **toda** a lista de erros (`<For>`), nunca só o primeiro.
 - Nenhum `reqwest`/`dioxus::http` na screen — somente no adapter (ver `backend-dioxus-api-client-rs`).
 
 ## Workflow
