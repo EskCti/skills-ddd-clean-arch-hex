@@ -1,4 +1,4 @@
 interface:
   display_name: 'Analyse: Architecture Assessment'
-  short_description: 'Avalia legado contra Clean Architecture, Hexagonal e DDD: acoplamento, coesão e violações.'
-  default_prompt: 'Avalia a arquitetura de um sistema legado contra Clean Architecture, Arquitetura Hexagonal e DDD, medindo acoplamento, coesão e violações de dependência. Usar para diagnóstico antes de um plano de modernização.'
+  short_description: 'Avalia legado ou arquitetura proposta contra Clean, Hexagonal e DDD.'
+  default_prompt: 'Avalia a arquitetura de um sistema existente ou proposta contra Clean Architecture, Arquitetura Hexagonal e DDD, medindo acoplamento, coesão e violações de dependência. Usar antes de modernização ou como revisão de arquitetura greenfield.'

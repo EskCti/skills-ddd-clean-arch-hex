@@ -10,6 +10,8 @@ Analisar um sistema existente (**qualquer linguagem ou arquitetura**) e extrair 
 
 **IMPORTANTE: Este skill é de análise, não de implementação.** Você pode navegar, ler código, capturar telas e investigar, mas NÃO deve alterar o sistema analisado.
 
+> **Produto novo (greenfield)**: este skill é para **sistemas existentes**. Sem código, comece por `requirements-elicitation` + `stakeholder-analysis` + `nfr-specialist` e entregue ao `req-ddd-modeling` — ver [Tutorial 05](../docs/tutorial/05-analise-greenfield.md).
+
 **Fluxo**: o sistema fonte pode ser PHP/MVC, Go, Python, Java, monolito — qualquer coisa. A saída é **sempre** estruturada em Bounded Contexts, Entities, Value Objects e camadas Clean Architecture, pronta para ser implementada com os skills deste repositório (TypeScript, Kotlin ou C#). Consultar `references/ddd-clean-mapping.md` para o mapa completo.
 
 **Full-stack na análise**: além do domínio/API, documentar **quais superfícies o legado expõe** (painel web, app mobile, só API) em `delivery-inventory.md` — isso alimenta `req-ddd-modeling` (seções **Apresentação — Web/Mobile** por BC), depois `delivery-profile.md` e `req-agile-planning` (subseções **Telas e fluxos** por US).

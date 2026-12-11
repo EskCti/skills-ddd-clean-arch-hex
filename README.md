@@ -24,6 +24,8 @@ O objetivo é oferecer um conjunto de instruções reutilizáveis para agentes q
 
 ## Documentação de referência
 
+- [Como usar (comece aqui)](#como-usar-comece-aqui) — fluxo por fase, prompts de exemplo e exemplo Rust (Axum + Dioxus).
+- [Agentes prontos (opencode)](docs/guides/agents.md) — agentes de papel (`ddd-lead`, analista, arquiteto, planejador, implementador, revisor) e instalação.
 - [Inventário de Skills](docs/guides/skills-inventory.md) — levantamento por categoria, stack e papel.
 - [Fluxo Requisito → Análise → Planejamento → Desenvolvimento](docs/guides/workflow-req-to-dev.md) — como encadear as skills da descoberta à entrega.
 - [Fluxo de Análise Especialista (`analyse/*`)](docs/guides/analysis-expert-flow.md) — como os agentes sempre consultam as skills especialistas.
@@ -35,12 +37,14 @@ Guias em [`docs/tutorial/`](docs/tutorial/README.md):
 | # | Tutorial | Quando usar |
 |---|----------|-------------|
 | [01](docs/tutorial/01-pipeline-discovery-planning.md) | Análise e Planejamento (`req-*`) | Sempre primeiro — gera `backlog.md` |
+| [05](docs/tutorial/05-analise-greenfield.md) | Análise de Produto Novo (Greenfield) | Sem legado — elicitação, stakeholders, NFR, DDD, stories e DoR |
 | [02](docs/tutorial/02-fullstack-project-setup.md) | **Hub Full-Stack** | Escolher backend + frontend + mobile após análise |
 | — | [Stacks por combinação](docs/tutorial/README.md#fase-2--full-stack-escolher-combinação) | NestJS+Angular+Flutter, NestJS+Vue+Flutter, Axum+Leptos+Flutter, Spring+Vue, .NET+Angular+Android, etc. |
+| [Rust + Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md) | Microserviço Axum + app mobile Dioxus | Backend + mobile 100% Rust (sem web admin) |
 | [03](docs/tutorial/03-implementacao-modulo.md) | Backend incremental (atalho) | Strangler Fig / só API |
 | [04](docs/tutorial/04-ciclo-completo-openspec.md) | Ciclo OpenSpec | Legado → NestJS+Vue+Flutter (referência ou narrativa) |
 
-**Ordem**: Análise (01) → Hub (02) → combinação em `stacks/` → OpenSpec (04, referência ou narrativa legado).
+**Ordem**: Análise (01) → Hub (02) → combinação em `stacks/` → OpenSpec (04, referência ou narrativa legado). Para API + mobile em Rust, siga [Rust + Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md).
 
 ## Pilares Arquiteturais
 
@@ -51,6 +55,167 @@ As skills deste repositório seguem estes pilares:
 - **Separation of Concerns** entre domínio, aplicação, interface e infraestrutura
 - **Padronização de contratos e nomenclatura** para previsibilidade do código
 - **Reuso de decisões arquiteturais** em múltiplos repositórios
+
+## Como usar (comece aqui)
+
+As skills são **instruções para o agente** (Cursor/opencode/Claude/etc.), não comandos de um CLI. Você as aciona de três formas:
+
+1. pelo `display_name` do agent (ex.: **Requirement Discovery**, **Core Entity (Rust)**);
+2. citando a skill no chat (`@req-discovery`, "use a skill `config-project-rs`");
+3. descrevendo a tarefa e deixando o agente selecionar a skill.
+
+> **Regra de ouro**: análise antes de código. Nenhuma implementação começa sem `backlog.md` e sem o [checklist antes do código](docs/tutorial/README.md#checklist-antes-do-código).
+
+### Fluxo mínimo (o que pedir → skill → saída)
+
+| Fase | Quando | Skill principal | Exemplo de pedido | Saída |
+|------|--------|-----------------|-------------------|-------|
+| 1. Descoberta | legado: existe código; novo: sem código | `req-discovery` (legado) ou `requirements-elicitation` + `stakeholder-analysis` (novo) | "Analise `<path/URL>`..." / "Elicite requisitos do produto novo com entrevistas e stakeholders" | `docs/discovery/<sistema\|projeto>/...` |
+| 2. Modelagem DDD | após discovery | `req-ddd-modeling` | "Modele BCs, entidades, VOs e context map a partir do discovery" | `docs/modeling/<projeto>/ddd-{strategic,tactical}-model.md` |
+| 3. Planejamento | após modelagem | `req-agile-planning` | "Gere backlog por BC com Agent + Prompt por task" | `docs/planning/<projeto>/backlog.md` |
+| 4. Bootstrap | antes do 1º BC | `config-project-fullstack` ou `config-project-rs` | "Crie o projeto com Docker e CI/CD desde o início" | workspace + `AGENTS.md` |
+| 5. Implementação | por BC, inside-out | `core-*` → `backend-*` / `frontend-*` / `core-dioxus-*` | "Implemente `domain:entity` do BC Customers" | código + testes |
+| 6. Qualidade | fim do épico | `test-unit-*`, `test-e2e-*`, `config-cicd-*` | "Rode o DoD do épico (coverage ≥95%, E2E, memory-check)" | PR verde |
+| 7. Entrega | fim do épico | `git-organized-commits` | "Organize commits atômicos por área" | commits + PR |
+
+As skills especialistas de `analyse/*` entram **dentro** das fases 1–3 (elicitação, stakeholders, legado, NFR, impacto etc.) — ver [fluxo de análise](docs/guides/analysis-expert-flow.md).
+
+### Exemplo rápido: microserviço Rust + app mobile Rust
+
+Stack: **Axum + sqlx/Postgres** no backend e **Dioxus (iOS + Android)** no mobile, compartilhando `shared-kernel`.
+
+1. **Análise/planejamento** (uma vez):
+   > "Use `req-discovery` no sistema `<path/URL>`, depois `req-ddd-modeling` e `req-agile-planning`. Gere o backlog com tasks por camada e Agent + Prompt."
+2. **Bootstrap backend**:
+   > "Use `config-project-rs` para o workspace Axum, `config-sqlx-rs` para migrations, `config-shared-core-rs` para o kernel e `config-docker-rs` + `config-cicd-rs` para Docker/CI."
+3. **Bootstrap mobile**:
+   > "Use `config-mobile-dioxus-rs` para criar `crates/mobile-dioxus` no mesmo workspace, com `DUX_API_BASE_URL` apontando para a API."
+4. **BC Customers (backend, inside-out)**:
+   > "Use `config-new-module-rs` e implemente `domain:vo`, `domain:entity`, `domain:repository`, `app:dto`, `app:usecase`, `infra:persistence` e `interface:controller` para Customers."
+5. **Feature Customers (mobile)**:
+   > "Em `features/customers`, use `core-value-object-rs`/`core-entity-rs`/`core-use-case-rs`, `backend-dioxus-api-client-rs` para o repository HTTP e `core-dioxus-state-rs` + `core-dioxus-navigation-rs` + `core-dioxus-screen-rs` para a tela."
+6. **Qualidade**:
+   > "Rode `test-unit-rs`, `test-e2e-rs`, `test-dioxus-unit-rs` e o DoD do épico; depois `git-organized-commits`."
+7. **(Opcional) Documentação da API**:
+   > "Use `api-docs-rs` para gerar OpenAPI/Swagger em `/docs`."
+
+Passo a passo completo, com comandos, árvore de arquivos e prompts por skill: **[Microserviço Axum + Mobile Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md)**.
+
+> Produto novo (sem legado)? Troque a etapa 1 pelo fluxo do **[Tutorial 05 — Greenfield](docs/tutorial/05-analise-greenfield.md)** (elicitação → stakeholders → NFR → DDD → stories/DoR).
+
+### Onde ficam os artefatos
+
+- Análise: `docs/discovery/`, `docs/modeling/`, `docs/planning/`.
+- Código: `crates/api/` (backend), `crates/mobile-dioxus/` (mobile), `crates/shared-kernel/`.
+- Contexto do agente: `AGENTS.md` na raiz e por módulo (`config-agents-md`).
+- Convenções: [`skills-standards.md`](skills-standards.md).
+
+> Para projetos existentes, use `config-agents-md` no modo **preserve** e entre por mudanças OpenSpec — ver [workflow requisito → dev](docs/guides/workflow-req-to-dev.md).
+
+### Agentes prontos (opencode)
+
+Além das skills, o repositório traz **agentes de papel** em `.opencode/agent/` para orquestrar o fluxo:
+
+| Agente | Papel |
+|--------|-------|
+| `ddd-lead` | orquestra análise → modelagem → planejamento → implementação → qualidade |
+| `analysis-specialist` | requisitos/stakeholders/NFR/legado/greenfield (só `docs/`) |
+| `domain-architect` | DDD, arquitetura, migração e topologia (só `docs/`) |
+| `delivery-planner` | stories, priorização, rastreabilidade, DoR e backlog (`docs/`, `openspec/`) |
+| `ddd-implementer` | implementação inside-out + testes |
+| `quality-reviewer` | gate de qualidade/CI/review (read-only) |
+
+> **Regra**: `ddd-lead` orquestra; os subagentes executam uma fase. Análise/planejamento **não escrevem código**; implementação **não inventa arquitetura**; revisão é **read-only**.
+
+Use `ddd-lead` como agente principal **ou** acione um subagente com `@analysis-specialist`, `@domain-architect`, etc. Em outros projetos:
+
+```bash
+node scripts/install-agents.mjs --target=../meu-projeto
+```
+
+Detalhes, permissões e contrato: [`docs/guides/agents.md`](docs/guides/agents.md).
+
+#### Exemplo 1 — Legado: do código ao backlog
+
+```text
+@analysis-specialist Analise o sistema legado em `/caminho/do/sistema` (ou URL).
+Use a trilha de legado: req-discovery, legacy-code-analyzer, domain-model-extractor,
+architecture-assessment e nfr-specialist. Gere docs/discovery/<sistema>/ com
+requirements.md e ddd-analysis.md, registre dúvidas (T07) e não altere código.
+```
+
+```text
+@domain-architect A partir de docs/discovery/<sistema>/, modele BCs, entidades, VOs e
+context map. Avalie a arquitetura e, por ser legado, inclua estratégia de migração
+(Strangler/ACL). Gere docs/modeling/<projeto>/.
+```
+
+```text
+@delivery-planner A partir do modelo, gere stories com Given/When/Then, priorização
+MoSCoW, matriz de rastreabilidade e DoR. Gere docs/planning/<projeto>/backlog.md com
+Agent + Prompt por task.
+```
+
+```text
+@ddd-implementer Implemente a task <ID> do backlog (BC <BC>, stack <stack>) seguindo
+as skills da camada. Rode testes e coverage. Não invente arquitetura.
+```
+
+#### Exemplo 2 — Produto novo (greenfield): da ideia ao backlog
+
+```text
+@ddd-lead Quero criar o <produto> — <descrição em 1-2 frases>. É produto novo, sem
+legado. Siga a trilha greenfield do Tutorial 05: elicitação + stakeholders + NFR →
+DDD → stories/priorização/rastreabilidade/DoR → backlog. Pare em cada gate para eu
+aprovar.
+```
+
+Ou, para controlar a fase de análise:
+
+```text
+@analysis-specialist Elicite requisitos do produto <nome> a partir de <notas/briefing>.
+Monte stakeholders (poder × interesse), RNFs mensuráveis e requisitos RF/RNF/RN.
+Gere docs/discovery/<projeto>/ e pergunte o que faltar em vez de assumir.
+```
+
+#### Exemplo 3 — Feature em projeto existente
+
+```text
+@ddd-lead Quero adicionar <feature> ao BC <BC> do projeto <nome>. Leia AGENTS.md e
+docs/planning/<projeto>/backlog.md. Se a feature não estiver no backlog, atualize-o
+(delivery-planner) antes de implementar; depois use ddd-implementer e quality-reviewer.
+```
+
+#### Exemplo 4 — Revisão antes do merge
+
+```text
+@quality-reviewer Revise a branch <branch> (ou PR #<n>) contra o backlog e o DoD do
+épico. Verifique fronteiras de camada, Result/DomainResult, testes/coverage, E2E e CI.
+Liste achados por severidade com arquivo:linha e dê um veredito. Não edite arquivos.
+```
+
+#### Como aprender a usar (trilha prática)
+
+| Tempo | O que fazer | Onde |
+|-------|-------------|------|
+| 10 min | Leia esta seção + [`docs/guides/agents.md`](docs/guides/agents.md) | contrato e permissões |
+| 30 min | Rode o fluxo greenfield com `@ddd-lead` em um produto fictício | [Tutorial 05](docs/tutorial/05-analise-greenfield.md) |
+| 1 h | Rode a análise de legado com `@analysis-specialist` em um repo pequeno | [Tutorial 01](docs/tutorial/01-pipeline-discovery-planning.md) |
+| 2 h | Implemente um BC com `@ddd-implementer` seguindo o backlog | [Rust + Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md) (ou outra stack) |
+| 15 min | Rode `@quality-reviewer` antes do merge e compare com o DoD | [skills-standards](skills-standards.md#epic-definition-of-done-todas-as-stacks) |
+
+> Você **não precisa decorar skills**. Comece pelo `ddd-lead` e deixe ele escolher/delegar. Quando quiser controle fino, chame o subagente da fase (ex.: `@analysis-specialist`).
+
+#### Dicas de prompt para agentes
+
+- **Objetivo** + **artefato esperado** ("gere `backlog.md`", "revise a branch X").
+- **Entradas**: URL/path, docs existentes, backlog, branch/PR.
+- **Restrições**: stack, BC, "não altere código", "não commite".
+- **Critério de parada**: "pare após gerar X e me mostre para aprovação".
+- **Evidência**: peça `arquivo:linha`, IDs RF/RN, templates T01–T12.
+- **Dúvida**: prefira que o agente pergunte a assumir.
+
+> Depois de adicionar/editar agentes, **reinicie o opencode** (config não é hot-reloaded).
 
 ## Estrutura de Skills
 

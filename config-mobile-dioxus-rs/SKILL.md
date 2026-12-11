@@ -8,7 +8,7 @@ description: Inicializar ou continuar app mobile Dioxus (iOS + Android) em works
 
 ## Overview
 
-Bootstrap determinístico do app **Dioxus Mobile** no mesmo workspace Cargo do backend Axum (`config-project-rs`). Clean Architecture por feature: `core` / `domain` / `application` / `infrastructure` / `presentation` — camadas de domínio e aplicação **sem** dependências Dioxus.
+Bootstrap do app **Dioxus Mobile** no mesmo workspace Cargo do backend Axum (`config-project-rs`). Clean Architecture por feature: `domain` / `application` / `infrastructure` / `presentation` — camadas de domínio e aplicação **sem** dependências Dioxus.
 
 > **Padrão**: reutiliza `shared_kernel` e DTOs do backend (ver `config-fullstack-rust-rs`).
 
@@ -58,12 +58,11 @@ Consultar `references/dioxus-namespace-layout.md`:
 ## Workflow
 
 1. Garantir que `config-project-rs` já rodou (`Cargo.toml` workspace na raiz).
-2. Executar script de bootstrap:
+2. Criar o crate `crates/mobile-dioxus` seguindo `references/mobile-bootstrap-pattern.md` (Cargo.toml com `crate-type = ["lib", "cdylib", "staticlib"]`, entrypoints e `Dioxus.toml`). Se preferir, peça ao agent **`Config Mobile Dioxus (Rust)`** para gerar o scaffold.
 
 ```bash
-node config-mobile-dioxus-rs/scripts/project-init-dioxus.mjs \
-  --mobile-path crates/mobile-dioxus \
-  --api-url http://localhost:4000
+cargo new --lib crates/mobile-dioxus
+# ajustar crate-type e adicionar "crates/mobile-dioxus" em [workspace].members
 ```
 
 3. Instalar `cargo-mobile` para targets nativos:
@@ -89,8 +88,8 @@ cargo mobile build --platform ios
 ## Commands
 
 ```bash
-node config-mobile-dioxus-rs/scripts/project-init-dioxus.mjs --mobile-path crates/mobile-dioxus
-cargo install cargo-mobile
+cargo install --locked cargo-mobile
+cd crates/mobile-dioxus
 cargo mobile init --platform android
 cargo run                        # desktop (dev)
 cargo mobile build --release --platform ios
