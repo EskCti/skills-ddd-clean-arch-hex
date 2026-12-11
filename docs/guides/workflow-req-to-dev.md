@@ -111,12 +111,18 @@ FRONTEND WEB
 14 interface:page       → frontend-page-*
 15 interface:form-web   → frontend-form-*
 
-MOBILE
-16 interface:mobile-entity     → mobile-entity-*
-17 interface:mobile-usecase    → mobile-usecase-*
-18 interface:mobile-repository → mobile-repository-*
-19 interface:mobile            → mobile-screen-*
-20 interface:mobile-form       → mobile-form-*
+MOBILE (Flutter/Android)
+ 16 interface:mobile-entity     → mobile-entity-*
+ 17 interface:mobile-usecase    → mobile-usecase-*
+ 18 interface:mobile-repository → mobile-repository-*
+ 19 interface:mobile            → mobile-screen-*
+ 20 interface:mobile-form       → mobile-form-*
+
+MOBILE (Rust/Dioxus)
+ - domain/application → core-*-rs (shared_kernel::DomainResult)
+ - infra HTTP         → backend-dioxus-api-client-rs
+ - UI                 → core-dioxus-state-rs / navigation-rs / screen-rs / widget-rs
+ - testes             → test-dioxus-unit-rs / test-dioxus-e2e-rs
 
 QUALIDADE
 21 test:unit → test:coverage (≥95%) → test:e2e → quality:ci-verify
@@ -207,6 +213,7 @@ Ver [`../tutorial/04-ciclo-completo-openspec.md`](../tutorial/04-ciclo-completo-
 ## Referências
 
 - Tutoriais: [`../tutorial/README.md`](../tutorial/README.md) (01 análise/planejamento, 02 hub full-stack, 04 ciclo OpenSpec).
+- Exemplo Rust (microserviço Axum + mobile Dioxus): [`../tutorial/stacks/rust-axum-dioxus.md`](../tutorial/stacks/rust-axum-dioxus.md).
 - Inventário de skills: [`skills-inventory.md`](skills-inventory.md) (inclui `analyse/*` §11 e `commands/*` §12).
 - Análise especialista: skills em [`../../analyse/`](../../analyse/).
 - Templates de análise (T01–T11): [`../../references/templates-luiza-silva.md`](../../references/templates-luiza-silva.md).
