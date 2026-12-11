@@ -63,6 +63,13 @@ for (const file of skillFiles) {
   if (nameMatch && nameMatch[1].trim() !== dirName) {
     warnings.push(`${rel(file)}: name '${nameMatch[1].trim()}' difere da pasta '${dirName}'`);
   }
+  const allowedStacks = new Set(['typescript', 'kotlin', 'java', 'csharp', 'rust', 'dart', 'agnostic']);
+  const stackMatch = fm.match(/^stack:\s*(.+)$/m);
+  if (stackMatch && !allowedStacks.has(stackMatch[1].trim())) {
+    errors.push(
+      `${rel(file)}: stack '${stackMatch[1].trim()}' inválido (permitido: ${[...allowedStacks].join(', ')})`,
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

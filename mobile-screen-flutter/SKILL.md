@@ -1,6 +1,6 @@
 ---
 name: mobile-screen-flutter
-stack: agnostic
+stack: dart
 description: Criar ou revisar telas Flutter (Pages/Screens) com Riverpod para estado, ConsumerWidget e padrão de feature do projeto. Usar quando o pedido envolver tela Flutter, Page, Screen, listagem, detalhe, ou componente de UI Flutter no padrão Riverpod.
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: mobile-repository-flutter
-stack: agnostic
+stack: dart
 description: Criar a interface de repositório (contrato de domínio) e sua implementação Flutter com Dio (datasource HTTP), seguindo o padrão Result<T>. Usar quando o pedido envolver repositório Flutter, contrato de domínio, datasource HTTP Dio, implementação de repositório ou adapter Flutter.
 ---
 
