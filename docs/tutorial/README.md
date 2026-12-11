@@ -13,8 +13,9 @@ Guias práticos do levantamento de requisitos à entrega em produção — **sem
 | **Backend** | Domínio canônico: BCs, aggregates, VOs, use cases, API | `req-discovery`, `req-ddd-modeling` | `Core *`, `Backend *`, `test-unit-*`, `test-e2e-*` |
 | **Web admin** | Telas, rotas, guards; entidades/use cases **finos** que chamam HTTP | Seções **Apresentação — Web** no `ddd-tactical-model.md` + **Telas e fluxos (web)** na US | `Frontend Entity/UseCase/Repository/Page/Form` |
 | **Mobile** | Screens, navegação; mesmo padrão CA no cliente | **Apresentação — Mobile** + **Telas e fluxos (mobile)** | `Mobile Entity/UseCase/Repository/Screen/Form` |
+| **Mobile Rust (Dioxus)** | Screens e navegação no mesmo workspace Cargo | **Apresentação — Mobile** | `Core Dioxus *` + `Backend Dioxus API Client` + `Test Dioxus *` |
 
-> **Regra**: não duplicar DDD tático no Vue/Android. O `req-ddd-modeling` documenta **apresentação** para planejar; a regra de negócio pesada fica no backend.
+> **Regra**: não duplicar DDD tático no Vue/Android/Dioxus. O `req-ddd-modeling` documenta **apresentação** para planejar; a regra de negócio pesada fica no backend.
 
 ---
 
@@ -48,6 +49,7 @@ Guias práticos do levantamento de requisitos à entrega em produção — **sem
 | Backend | `Core Entity (C#)`, `Core Use Case (C#)`, `Backend Data (C#)`, `Backend Controller (C#)` |
 | Web | `Frontend Entity (Vue)` → `Frontend UseCase (Vue)` → `Frontend Repository (Vue)` → `Frontend Page (Vue)` |
 | Mobile | `Mobile Entity (Android)` → … → `Mobile Screen (Android)` |
+| Mobile (Rust/Dioxus) | `Config Mobile Dioxus (Rust)` → `Core Dioxus State/Navigation/Screen (Rust)` + `Backend Dioxus API Client (Rust)` |
 | Testes | `Unit Tests (C#)`, `E2E Tests (C#)`; `test:unit-web` / `test:unit-mobile` no backlog |
 
 ---
@@ -103,6 +105,7 @@ Marque **sim** em todos antes de abrir o [Tutorial 02](./02-fullstack-project-se
 | Spring Boot (Java) | Vue 3 | Flutter | [stacks/java-vue-flutter.md](./stacks/java-vue-flutter.md) |
 | Axum (Rust) | Vue 3 | Flutter | [stacks/rust-vue-flutter.md](./stacks/rust-vue-flutter.md) |
 | Axum (Rust) | Leptos SSR | Flutter | [stacks/rust-leptos-flutter.md](./stacks/rust-leptos-flutter.md) |
+| Axum (Rust) | — | Dioxus (Rust) | [stacks/rust-axum-dioxus.md](./stacks/rust-axum-dioxus.md) |
 | ASP.NET Core | Angular | Android | [stacks/dotnet-angular-android.md](./stacks/dotnet-angular-android.md) |
 | ASP.NET Core | Vue 3 | Android | [stacks/dotnet-cs-vue-android.md](./stacks/dotnet-cs-vue-android.md) |
 | Qualquer | — | — | [stacks/backend-incremental.md](./stacks/backend-incremental.md) |
@@ -265,4 +268,4 @@ Ver matriz completa: [`config-project-fullstack/references/fullstack-stack-matri
 |--------|--------|---------------|
 | Backend | NestJS, Spring Boot (Kotlin/Java), ASP.NET Core, Axum (Rust) | —, `-kt`, `-java`, `-cs`, `-rs` |
 | Frontend | Next.js, Angular, Vue | skills específicos por framework |
-| Mobile | Flutter, Android Compose | `-flutter`, `-android` |
+| Mobile | Flutter, Android Compose, Dioxus (Rust) | `-flutter`, `-android`, `-dioxus-rs` |

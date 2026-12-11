@@ -24,6 +24,7 @@ O objetivo é oferecer um conjunto de instruções reutilizáveis para agentes q
 
 ## Documentação de referência
 
+- [Como usar (comece aqui)](#como-usar-comece-aqui) — fluxo por fase, prompts de exemplo e exemplo Rust (Axum + Dioxus).
 - [Inventário de Skills](docs/guides/skills-inventory.md) — levantamento por categoria, stack e papel.
 - [Fluxo Requisito → Análise → Planejamento → Desenvolvimento](docs/guides/workflow-req-to-dev.md) — como encadear as skills da descoberta à entrega.
 - [Fluxo de Análise Especialista (`analyse/*`)](docs/guides/analysis-expert-flow.md) — como os agentes sempre consultam as skills especialistas.
@@ -37,10 +38,11 @@ Guias em [`docs/tutorial/`](docs/tutorial/README.md):
 | [01](docs/tutorial/01-pipeline-discovery-planning.md) | Análise e Planejamento (`req-*`) | Sempre primeiro — gera `backlog.md` |
 | [02](docs/tutorial/02-fullstack-project-setup.md) | **Hub Full-Stack** | Escolher backend + frontend + mobile após análise |
 | — | [Stacks por combinação](docs/tutorial/README.md#fase-2--full-stack-escolher-combinação) | NestJS+Angular+Flutter, NestJS+Vue+Flutter, Axum+Leptos+Flutter, Spring+Vue, .NET+Angular+Android, etc. |
+| [Rust + Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md) | Microserviço Axum + app mobile Dioxus | Backend + mobile 100% Rust (sem web admin) |
 | [03](docs/tutorial/03-implementacao-modulo.md) | Backend incremental (atalho) | Strangler Fig / só API |
 | [04](docs/tutorial/04-ciclo-completo-openspec.md) | Ciclo OpenSpec | Legado → NestJS+Vue+Flutter (referência ou narrativa) |
 
-**Ordem**: Análise (01) → Hub (02) → combinação em `stacks/` → OpenSpec (04, referência ou narrativa legado).
+**Ordem**: Análise (01) → Hub (02) → combinação em `stacks/` → OpenSpec (04, referência ou narrativa legado). Para API + mobile em Rust, siga [Rust + Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md).
 
 ## Pilares Arquiteturais
 
@@ -51,6 +53,60 @@ As skills deste repositório seguem estes pilares:
 - **Separation of Concerns** entre domínio, aplicação, interface e infraestrutura
 - **Padronização de contratos e nomenclatura** para previsibilidade do código
 - **Reuso de decisões arquiteturais** em múltiplos repositórios
+
+## Como usar (comece aqui)
+
+As skills são **instruções para o agente** (Cursor/opencode/Claude/etc.), não comandos de um CLI. Você as aciona de três formas:
+
+1. pelo `display_name` do agent (ex.: **Requirement Discovery**, **Core Entity (Rust)**);
+2. citando a skill no chat (`@req-discovery`, "use a skill `config-project-rs`");
+3. descrevendo a tarefa e deixando o agente selecionar a skill.
+
+> **Regra de ouro**: análise antes de código. Nenhuma implementação começa sem `backlog.md` e sem o [checklist antes do código](docs/tutorial/README.md#checklist-antes-do-código).
+
+### Fluxo mínimo (o que pedir → skill → saída)
+
+| Fase | Quando | Skill principal | Exemplo de pedido | Saída |
+|------|--------|-----------------|-------------------|-------|
+| 1. Descoberta | sistema novo/legado | `req-discovery` | "Analise `<path/URL>` e gere requisitos + análise DDD" | `docs/discovery/<sistema>/requirements.md`, `ddd-analysis.md` |
+| 2. Modelagem DDD | após discovery | `req-ddd-modeling` | "Modele BCs, entidades, VOs e context map a partir do discovery" | `docs/modeling/<projeto>/ddd-{strategic,tactical}-model.md` |
+| 3. Planejamento | após modelagem | `req-agile-planning` | "Gere backlog por BC com Agent + Prompt por task" | `docs/planning/<projeto>/backlog.md` |
+| 4. Bootstrap | antes do 1º BC | `config-project-fullstack` ou `config-project-rs` | "Crie o projeto com Docker e CI/CD desde o início" | workspace + `AGENTS.md` |
+| 5. Implementação | por BC, inside-out | `core-*` → `backend-*` / `frontend-*` / `core-dioxus-*` | "Implemente `domain:entity` do BC Customers" | código + testes |
+| 6. Qualidade | fim do épico | `test-unit-*`, `test-e2e-*`, `config-cicd-*` | "Rode o DoD do épico (coverage ≥95%, E2E, memory-check)" | PR verde |
+| 7. Entrega | fim do épico | `git-organized-commits` | "Organize commits atômicos por área" | commits + PR |
+
+As skills especialistas de `analyse/*` entram **dentro** das fases 1–3 (elicitação, stakeholders, legado, NFR, impacto etc.) — ver [fluxo de análise](docs/guides/analysis-expert-flow.md).
+
+### Exemplo rápido: microserviço Rust + app mobile Rust
+
+Stack: **Axum + sqlx/Postgres** no backend e **Dioxus (iOS + Android)** no mobile, compartilhando `shared-kernel`.
+
+1. **Análise/planejamento** (uma vez):
+   > "Use `req-discovery` no sistema `<path/URL>`, depois `req-ddd-modeling` e `req-agile-planning`. Gere o backlog com tasks por camada e Agent + Prompt."
+2. **Bootstrap backend**:
+   > "Use `config-project-rs` para o workspace Axum, `config-sqlx-rs` para migrations, `config-shared-core-rs` para o kernel e `config-docker-rs` + `config-cicd-rs` para Docker/CI."
+3. **Bootstrap mobile**:
+   > "Use `config-mobile-dioxus-rs` para criar `crates/mobile-dioxus` no mesmo workspace, com `DUX_API_BASE_URL` apontando para a API."
+4. **BC Customers (backend, inside-out)**:
+   > "Use `config-new-module-rs` e implemente `domain:vo`, `domain:entity`, `domain:repository`, `app:dto`, `app:usecase`, `infra:persistence` e `interface:controller` para Customers."
+5. **Feature Customers (mobile)**:
+   > "Em `features/customers`, use `core-value-object-rs`/`core-entity-rs`/`core-use-case-rs`, `backend-dioxus-api-client-rs` para o repository HTTP e `core-dioxus-state-rs` + `core-dioxus-navigation-rs` + `core-dioxus-screen-rs` para a tela."
+6. **Qualidade**:
+   > "Rode `test-unit-rs`, `test-e2e-rs`, `test-dioxus-unit-rs` e o DoD do épico; depois `git-organized-commits`."
+7. **(Opcional) Documentação da API**:
+   > "Use `api-docs-rs` para gerar OpenAPI/Swagger em `/docs`."
+
+Passo a passo completo, com comandos, árvore de arquivos e prompts por skill: **[Microserviço Axum + Mobile Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md)**.
+
+### Onde ficam os artefatos
+
+- Análise: `docs/discovery/`, `docs/modeling/`, `docs/planning/`.
+- Código: `crates/api/` (backend), `crates/mobile-dioxus/` (mobile), `crates/shared-kernel/`.
+- Contexto do agente: `AGENTS.md` na raiz e por módulo (`config-agents-md`).
+- Convenções: [`skills-standards.md`](skills-standards.md).
+
+> Para projetos existentes, use `config-agents-md` no modo **preserve** e entre por mudanças OpenSpec — ver [workflow requisito → dev](docs/guides/workflow-req-to-dev.md).
 
 ## Estrutura de Skills
 
