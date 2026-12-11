@@ -221,6 +221,16 @@ Regras:
 3. Artefatos seguem os templates T01–T11 (`references/templates-luiza-silva.md`).
 4. Fluxo detalhado: `docs/guides/analysis-expert-flow.md`.
 
+### 5.3 Agents (opencode)
+
+- **Agent = papel + fluxo + permissões**; **skill = conhecimento**. O agente referencia a skill, não copia o conteúdo.
+- Poucos agentes com responsabilidade única; **não** crie um agente por skill.
+- Análise/planejamento: `edit` restrito a `docs/` (planner também `openspec/`); sem código.
+- Implementação: edita código e roda testes; não decide arquitetura.
+- Revisão: read-only.
+- Todo agente lê `AGENTS.md`, este arquivo e os documentos donos do projeto.
+- Agentes canônicos: `.opencode/agent/` (`ddd-lead`, `analysis-specialist`, `domain-architect`, `delivery-planner`, `ddd-implementer`, `quality-reviewer`).
+
 ## 6. Quick Examples (TypeScript)
 
 - Backend controller: `apps/backend/src/modules/customer/customer.controller.ts`
