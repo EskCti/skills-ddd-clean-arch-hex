@@ -210,11 +210,11 @@ E2E Tests (Rust)           → POST → GET integração HTTP
 
 - [ ] `domain:service` CpfUniquenessPolicy (~1h)
   - **Agent:** `Core Domain Service (Rust)`
-  - **Prompt:** "Crie CpfUniquenessPolicy em domain/services/ — regra pura, sem I/O. Retorne Result."
+  - **Prompt:** "Crie CpfUniquenessPolicy em domain/services/ — regra pura, sem I/O. Retorne DomainResult."
 
 - [ ] `domain:repository` Port CustomerRepository (~1h)
   - **Agent:** `Core Repository (Rust)`
-  - **Prompt:** "Trait CustomerRepository async em domain/ports/repository.rs. Métodos save e find_by_id retornando shared_kernel::Result."
+  - **Prompt:** "Trait CustomerRepository async em domain/ports/repository.rs. Métodos save e find_by_id retornando shared_kernel::DomainResult."
 
 - [ ] `app:usecase` CreateCustomer (~2h)
   - **Agent:** `Core Use Case (Rust)`

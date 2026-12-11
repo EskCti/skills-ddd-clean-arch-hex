@@ -16,7 +16,7 @@ Orquestra um projeto **full-stack Rust**: backend **Axum** (`config-project-rs`)
 project-root/
 ├── Cargo.toml                    # workspace: shared-kernel, api, web-leptos, mobile-dioxus
 ├── crates/
-│   ├── shared-kernel/            # Result, Entity, ValueObject, UseCase — compartilhado
+│   ├── shared-kernel/            # DomainResult, Entity, ValueObject, UseCase — compartilhado
 │   ├── api/                      # Axum (:4000) — backend
 │   ├── web-leptos/               # Leptos SSR (:3000) — frontend web
 │   └── mobile-dioxus/            # Dioxus (iOS + Android) — mobile
@@ -28,16 +28,17 @@ project-root/
 ## Workflow (ordem obrigatória)
 
 1. `config-project-rs` — workspace + `shared-kernel` + `api` Axum.
-2. `config-shared-core-rs` — kernel (Result, Entity, VO, UseCase).
+2. `config-shared-core-rs` — kernel (DomainResult, Entity, VO, UseCase).
 3. `config-project-leptos` — frontend web SSR.
 4. `config-mobile-dioxus-rs` — app mobile.
 5. **Gerar clientes HTTP** a partir das rotas Axum (ver abaixo).
-6. `config-docker-rs` + `config-cicd-rs` + `config-dioxus-cicd-rs` — infra e pipelines.
-7. `config-fullstack-rust-rs` — validação de integração (CORS, envs, reverse proxy).
+6. (Opcional) `api-docs-rs` — OpenAPI/Swagger a partir dos DTOs/handlers Axum.
+7. `config-docker-rs` + `config-cicd-rs` + `config-dioxus-cicd-rs` — infra e pipelines.
+8. `config-fullstack-rust-rs` — validação de integração (CORS, envs, reverse proxy).
 
 ## Shared Kernel compartilhado
 
-- `shared_kernel::Result<T>` (`Err(Vec<DomainError>)`) é o contrato de erros em **todos** os crates (backend, web, mobile).
+- `shared_kernel::DomainResult<T>` (`Err(DomainErrors)`) é o contrato de erros em **todos** os crates (backend, web, mobile).
 - DTOs de `application/dto.rs` do backend são reutilizados (serde) pelos clientes Leptos/Dioxus.
 - Regra: **nunca** duplicar tipos de domínio no frontend/mobile — importar do `shared-kernel`.
 

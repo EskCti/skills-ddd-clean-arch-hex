@@ -36,6 +36,7 @@ checksum = "7f202df86484c868dbad7eaa557ef785d5c66295e41b460ef922eca0723b842c"
 name = "api"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "axum",
  "dotenvy",
  "reqwest",
@@ -43,6 +44,7 @@ dependencies = [
  "serde_json",
  "shared-kernel",
  "sqlx",
+ "testcontainers",
  "tokio",
  "tower-http",
  "tracing",
@@ -2031,6 +2033,18 @@ dependencies = [
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "testcontainers"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e2811440ed1879a7c2038829760a901bc243190ad74b913cbe272e14390312e5"
+dependencies = [
+ "log",
+ "serde",
+ "serde_derive",
+ "serde_json",
 ]
 
 [[package]]

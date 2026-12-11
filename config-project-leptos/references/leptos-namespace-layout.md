@@ -11,7 +11,7 @@ crates/web-leptos/src/features/<bc>/
 ├── mod.rs
 ├── domain/
 │   ├── mod.rs
-│   ├── entity.rs           # entidade + validações → Result
+│   ├── entity.rs           # entidade + validações → DomainResult
 │   └── ports.rs            # trait <Bc>Repository
 ├── application/
 │   ├── mod.rs
@@ -30,7 +30,7 @@ crates/web-leptos/src/features/<bc>/
 
 | Camada | Pode importar | Não pode importar |
 |--------|---------------|-------------------|
-| `domain` | `shared_kernel::Result`, std | `leptos`, `reqwest`, `serde` (DTO) |
+| `domain` | `shared_kernel::DomainResult`, std | `leptos`, `reqwest`, `serde` (DTO) |
 | `application` | `domain`, `shared_kernel` | `leptos`, `reqwest` |
 | `infrastructure` | `domain`, `reqwest`, `serde` | `leptos` |
 | `presentation` | `application`, `domain`, `leptos`, `leptos_router` | `reqwest` direto (usar use case) |
@@ -50,4 +50,4 @@ crates/web-leptos/src/features/<bc>/
 
 ## Result type
 
-Reutilizar `shared_kernel::Result<T>` do workspace — mesma semântica do backend (`Err(Vec<DomainError>)`). Ver `frontend-entity-leptos/references/leptos-entity-pattern.md`.
+Reutilizar `shared_kernel::DomainResult<T>` do workspace — mesma semântica do backend (`Err(DomainErrors)`). Ver `frontend-entity-leptos/references/leptos-entity-pattern.md`.

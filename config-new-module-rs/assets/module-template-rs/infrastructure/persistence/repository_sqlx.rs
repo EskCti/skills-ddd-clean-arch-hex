@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use shared_kernel::{EntityId, Result};
+use shared_kernel::{DomainResult, EntityId};
 use sqlx::PgPool;
 
 use crate::modules::__BC__::domain::__Entity__;
@@ -17,12 +17,12 @@ impl __Entity__RepositorySqlx {
 
 #[async_trait]
 impl __Entity__Repository for __Entity__RepositorySqlx {
-    async fn save(&self, _entity: &__Entity__) -> Result<()> {
+    async fn save(&self, _entity: &__Entity__) -> DomainResult<()> {
         let _ = &self.pool;
         todo!("implement via backend-data-rs")
     }
 
-    async fn find_by_id(&self, _id: EntityId) -> Result<Option<__Entity__>> {
+    async fn find_by_id(&self, _id: EntityId) -> DomainResult<Option<__Entity__>> {
         todo!("implement via backend-data-rs")
     }
 }

@@ -8,7 +8,7 @@ description: Criar páginas de listagem Leptos SSR com Resource, signals e UseCa
 
 ## Overview
 
-Criar componentes de listagem em `features/<bc>/presentation/` usando Leptos `Resource` + UseCase. Layout com Tailwind; tabela HTML simples ou componentes customizados. Exibir **todos** os erros de `Result::Err` — nunca só o primeiro.
+Criar componentes de listagem em `features/<bc>/presentation/` usando Leptos `Resource` + UseCase. Layout com Tailwind; tabela HTML simples ou componentes customizados. Exibir **todos** os erros de `Err(DomainErrors)` — nunca só o primeiro.
 
 ## Workflow
 

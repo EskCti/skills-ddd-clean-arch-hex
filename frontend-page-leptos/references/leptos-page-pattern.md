@@ -26,8 +26,8 @@ pub fn CustomerListPage() -> impl IntoView {
     let list = customer_services();
     let customers_res = Resource::new(move || async move {
         match list.execute().await {
-            shared_kernel::Result::Ok(customers) => Ok(customers),
-            shared_kernel::Result::Err(errors) => Err(
+            Ok(customers) => Ok(customers),
+            Err(errors) => Err(
                 errors
                     .into_iter()
                     .map(|e| e.to_string())

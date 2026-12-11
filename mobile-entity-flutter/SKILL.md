@@ -1,6 +1,6 @@
 ---
 name: mobile-entity-flutter
-stack: agnostic
+stack: dart
 description: Criar entidades de domínio Flutter (Dart puro, sem dependências Flutter/Riverpod) com classe Result<T> selada (Success/Failure). Usar quando o pedido envolver entidade de domínio Flutter, Dart entity, classe de domínio Flutter, failures ou o padrão Result em Dart.
 ---
 

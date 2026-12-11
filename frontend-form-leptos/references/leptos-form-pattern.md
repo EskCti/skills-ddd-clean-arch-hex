@@ -42,8 +42,8 @@ pub fn CustomerFormPage() -> impl IntoView {
 
             submitting.set(false);
             match result {
-                shared_kernel::Result::Ok(_) => navigate("/customers", Default::default()),
-                shared_kernel::Result::Err(errs) => {
+                Ok(_) => navigate("/customers", Default::default()),
+                Err(errs) => {
                     errors.set(errs.iter().map(|e| e.to_string()).collect::<Vec<_>>());
                 }
             }
@@ -111,6 +111,6 @@ pub fn CustomerFormPage() -> impl IntoView {
 
 - [ ] Campos com `RwSignal` + `on:input`
 - [ ] Submit chama UseCase — não fetch direto
-- [ ] `errors` exibe **todos** os itens de `Result::Err`
+- [ ] `errors` exibe **todos** os itens de `Err(DomainErrors)`
 - [ ] `submitting` desabilita botão durante async
 - [ ] Redirect em sucesso via `use_navigate()`

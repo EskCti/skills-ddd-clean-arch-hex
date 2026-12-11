@@ -27,8 +27,8 @@ Detalhes: `references/memory-leak-check-rs.md`
 1. Copiar template de `references/cicd-pattern-rs.md` para `.github/workflows/ci.yml`.
 2. Copiar `scripts/check-memory-rs.sh` para `scripts/check-memory-rs.sh` no projeto (ou chamar do skill path).
 3. Serviço Postgres para testes de integração.
-4. Job `memory-check` (nightly + LeakSanitizer) em PRs.
-5. Falhar PR se coverage ou memory check falhar.
+4. Job `memory-check` (nightly + LeakSanitizer) no schedule noturno e em PRs de épico/release (labels `epic`, `release` ou `memory-check`).
+5. Falhar o job/PR quando coverage ou memory check falhar.
 
 ## Commands
 

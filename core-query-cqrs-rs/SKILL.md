@@ -13,7 +13,7 @@ Queries em `application/find_<entity>_by_id.rs` ou `application/list_<bc>.rs` ‚Ä
 ## Exemplo m√≠nimo (query read-only)
 
 ```rust
-use shared_kernel::{Result, UseCase};
+use shared_kernel::{DomainResult, UseCase};
 
 use crate::modules::customers::application::CustomerOutput;
 use crate::modules::customers::domain::ports::CustomerRepository;
@@ -23,7 +23,7 @@ pub struct FindCustomerById {
 }
 
 impl UseCase<Uuid, Option<CustomerOutput>> for FindCustomerById {
-    async fn execute(&self, id: Uuid) -> Result<Option<CustomerOutput>> {
+    async fn execute(&self, id: Uuid) -> DomainResult<Option<CustomerOutput>> {
         match self.repository.find_by_id(id).await? {
             None => Ok(None),
             Some(customer) => Ok(Some(CustomerOutput::from(&customer))),

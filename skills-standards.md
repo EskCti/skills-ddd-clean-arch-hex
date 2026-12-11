@@ -119,7 +119,7 @@ When editing any skill (`*/SKILL.md`):
 - Reference this file (`./skills-standards.md`) as global standard source.
 - Document explicit exceptions in the skill itself when needed.
 - If a skill generates files via script, enforce this standard in generated paths.
-- Every `SKILL.md` frontmatter must include `stack:` field (`typescript`, `kotlin`, `csharp`, or `agnostic`).
+- Every `SKILL.md` frontmatter must include `stack:` with the **primary language**: `typescript`, `kotlin`, `java`, `csharp`, `rust`, `dart`, or `agnostic` (cross-stack). Framework-specific skills keep the language here; the framework is expressed by the directory suffix (e.g. `-angular`, `-vue`, `-leptos`, `-android`, `-flutter`).
 - **Language**: keep the language of the section you are editing (CLI-generated skills often ship in English; this house's extensions and every generated project artifact — docs, tickets, AGENTS.md — follow the project's language). Translating a whole skill is a separate, deliberate change.
 
 ### Skill Categories
@@ -130,6 +130,7 @@ When editing any skill (`*/SKILL.md`):
 | Config          | `config-*`                 | Bootstrap/scaffolding de projeto, módulo ou infra                | TS, KT, CS, RS, Angular, Vue, Leptos, Flutter, Android |
 | Core       | `core-*`     | Padrões de domínio e aplicação (entity, VO, use case)            | TS, KT, CS, RS, Java             |
 | Backend    | `backend-*`  | Camada de infraestrutura/interface do backend                    | TS, KT, CS, RS, Java             |
+| API docs   | `api-docs-*` | Documentação OpenAPI/Swagger (utoipa) — DTOs e handlers          | Rust                             |
 | Frontend   | `frontend-*` | Camada de interface web (Tailwind + Next.js/Angular/Vue/Leptos) | TS, Angular, Vue, Leptos |
 | Mobile     | `mobile-*`   | Telas e formulários mobile (Flutter, Android Compose)            | Flutter, Android (Kotlin)    |
 | Mobile Dioxus | `core-dioxus-*`, `backend-dioxus-*`, `test-dioxus-*`, `config-dioxus-*`, `config-mobile-dioxus-*` | Telas, widgets, navegação, state, API client e CI/CD mobile (iOS + Android) | Rust (Dioxus) |
@@ -175,13 +176,13 @@ The `req-discovery` skill can **read** systems in any language (PHP, Go, Python,
 | TypeScript | `Result<T>` (`packages/shared`) | `errors: string[]` (non-empty) | `Result.combine([...])` |
 | Kotlin | `DomainResult<T>` (`domain.result`) | `errors: List<String>` | `DomainResult.combine(...)` or `flatMap { it.errors }` |
 | C# | `Result<T>` | `Errors: IReadOnlyList<string>` | `Result<T>.Combine(r1, r2, …)` |
-| Rust | `shared_kernel::Result<T>` | `Err(Vec<DomainError>)` | `combine2`, `combine_errors` |
+| Rust | `shared_kernel::DomainResult<T>` | `Err(DomainErrors)` | `combine2`, `combine_errors` |
 | Java | `Result<T>` | `getErrors(): List<DomainError>` | `Result.mergeErrors(...)` |
 | Angular / Vue (frontend) | `Result<T, E>` com `E = readonly string[]` | `error: string[]` em `Err` | acumular no `create()` + `err([...])` |
-| Leptos (frontend) | `shared_kernel::Result<T>` | `Err(Vec<DomainError>)` | acumular no `try_new()` + `combine2` |
+| Leptos (frontend) | `shared_kernel::DomainResult<T>` | `Err(DomainErrors)` | acumular no `try_new()` + `combine2` |
 | Flutter (mobile) | `Result<T>` / `Failure` | `messages: List<String>` | `Failure(messages)` |
 | Android (mobile) | `kotlin.Result` + `sealed Failure` | mapear para `List<String>` na UI | helper `toErrorMessages()` |
-| Dioxus (mobile) | `shared_kernel::Result<T>` | `Err(Vec<DomainError>)` | `combine2` / `combine_errors` |
+| Dioxus (mobile) | `shared_kernel::DomainResult<T>` | `Err(DomainErrors)` | `combine2` / `combine_errors` |
 
 Rules for skills `core-entity*` and `core-value-object*`:
 
@@ -366,7 +367,8 @@ Camadas por BC: `domain` → `application` → `infrastructure` → `interfaces:
 - HTTP: Axum; DB: sqlx + Postgres; async: Tokio.
 - Ports as `async_trait` traits in `domain::ports`.
 - Adapters named `*RepositorySqlx`, `*Sqlx` — never same name as port struct and domain entity.
-- `shared_kernel::Result<T>` for domain/application errors.
+- `shared_kernel::DomainResult<T>` for domain/application errors — alias to `std::result::Result<T, DomainErrors>`.
+- **Nunca** redefinir `Result` no shared-kernel: um `enum Result<T>` sombreia `std::result::Result` e quebra `?` com sqlx/axum.
 - Code identifiers in **English**; Portuguese only in UX/docs.
 
 ### Memory and epic closure (Rust only)
@@ -482,6 +484,7 @@ Canonical direction: `domain → shared kernel only`; `application → domain`; 
 | Infrastructure | Docker (produção)   | `config-docker`        | `config-docker-kt`       | `config-docker-cs`       | `config-docker-rs`       | `config-docker-java`     |
 | Infrastructure | CI/CD               | `config-cicd`          | `config-cicd-kt`         | `config-cicd-cs`         | `config-cicd-rs`         | `config-cicd-java`       |
 | Interface      | Controller          | `backend-controller` | `backend-controller-kt`  | `backend-controller-cs`  | `backend-controller-rs`  | `backend-controller-java` |
+| Interface      | OpenAPI docs        | —                    | —                        | —                        | `api-docs-rs`            | —                         |
 | Quality        | Unit tests          | `test-unit`            | `test-unit-kt`           | `test-unit-cs`           | `test-unit-rs`           | `test-unit-java`         |
 | Quality        | E2E tests           | `test-e2e`             | `test-e2e-kt`            | `test-e2e-cs`            | `test-e2e-rs`            | `test-e2e-java`           |
 | Bootstrap      | Project             | `config-project`       | `config-project-kt`      | `config-project-cs`      | `config-project-rs`      | `config-project-java`    |

@@ -14,7 +14,7 @@ Serviços de domínio em `modules::<bc>::domain::services::<name>.rs` — struct
 
 - Apenas em `domain/services/` do BC — nunca em `application/` ou `infrastructure/`.
 - Sem dependências de framework, HTTP, banco ou async I/O.
-- Preferir funções/métodos determinísticos recebendo entidades/VOs e retornando `Result` ou tipos simples.
+- Preferir funções/métodos determinísticos recebendo entidades/VOs e retornando `DomainResult` ou tipos simples.
 - Nomear por intenção: `CustomerUniquenessPolicy`, `OrderTotalCalculator`, `CpfSpecification`.
 - Exportar via `domain/services/mod.rs` — path lógico `domain::CustomerUniquenessPolicy` ou `domain::services::CustomerUniquenessPolicy` (re-export flat preferido).
 

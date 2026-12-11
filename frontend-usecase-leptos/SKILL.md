@@ -1,14 +1,14 @@
 ---
 name: frontend-usecase-leptos
 stack: rust
-description: Criar casos de uso Leptos em Rust puro (struct + execute async), orquestrando entidades e ports com shared_kernel::Result. Usar quando o pedido envolver use case Leptos, regra de aplicação no frontend Rust ou orquestração domain+repository no crate web-leptos.
+description: Criar casos de uso Leptos em Rust puro (struct + execute async), orquestrando entidades e ports com shared_kernel::DomainResult. Usar quando o pedido envolver use case Leptos, regra de aplicação no frontend Rust ou orquestração domain+repository no crate web-leptos.
 ---
 
 # Frontend UseCase (Leptos)
 
 ## Overview
 
-Criar casos de uso como structs Rust puras em `features/<bc>/application/` — sem dependências Leptos. Recebem `Arc<dyn Repository>` no construtor e expõem `execute()` async retornando `Result<T>`.
+Criar casos de uso como structs Rust puras em `features/<bc>/application/` — sem dependências Leptos. Recebem `Arc<dyn Repository>` no construtor e expõem `execute()` async retornando `DomainResult<T>`.
 
 ## Workflow
 

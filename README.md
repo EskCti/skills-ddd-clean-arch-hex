@@ -137,7 +137,7 @@ Layout obrigatório: `config-shared-core-rs/references/rust-namespace-layout.md`
 
 **Bootstrap e infra:**
 - `config-project-rs`: workspace Cargo (shared-kernel + api Axum), docker-compose dev
-- `config-shared-core-rs`: kernel (Entity, ValueObject, Result, UseCase)
+- `config-shared-core-rs`: kernel (Entity, ValueObject, DomainResult, UseCase)
 - `config-new-module-rs`: scaffold BC em `crates/api/src/modules/<bc>/`
 - `config-sqlx-rs`: migrations Postgres (sqlx)
 - `config-docker-rs` / `config-cicd-rs`: produção e CI (clippy, test, coverage ≥95%, **memory leak check** ao fechar épico)
@@ -149,6 +149,7 @@ Layout obrigatório: `config-shared-core-rs/references/rust-namespace-layout.md`
 **Infra e interface:**
 - `backend-data-rs`: adapters `*RepositorySqlx` + `CustomerRecord`
 - `backend-controller-rs`: handlers Axum em `interfaces/http`
+- `api-docs-rs`: OpenAPI/Swagger via utoipa (DTOs + handlers, `/docs`)
 - `test-unit-rs` / `test-e2e-rs`: domain+app e integração HTTP
 
 **Tutorial full-stack (Rust + Vue + Flutter):** [docs/tutorial/stacks/rust-vue-flutter.md](docs/tutorial/stacks/rust-vue-flutter.md)
@@ -157,7 +158,7 @@ Layout obrigatório: `config-shared-core-rs/references/rust-namespace-layout.md`
 
 ### Skills Mobile Dioxus (sufixo `-dioxus-rs`) — Rust mobile (iOS + Android)
 
-Skills para apps mobile **Dioxus** no mesmo workspace Cargo do backend Axum, com Clean Architecture por feature (`domain` / `application` / `infrastructure` / `presentation`) e `shared_kernel::Result` compartilhado:
+Skills para apps mobile **Dioxus** no mesmo workspace Cargo do backend Axum, com Clean Architecture por feature (`domain` / `application` / `infrastructure` / `presentation`) e `shared_kernel::DomainResult` compartilhado:
 
 **Bootstrap e infra:**
 - `config-mobile-dioxus-rs`: bootstrap do crate `mobile-dioxus` (cargo-mobile, iOS + Android) + layout de namespaces
@@ -219,18 +220,18 @@ Skills para projetos Angular 17+ standalone + NestJS com **todas as camadas DDD*
 
 ### Skills Frontend Leptos (sufixo `-leptos`) — Clean Architecture completa
 
-Skills para Leptos SSR + Axum (workspace Cargo) com **todas as camadas DDD** — domínio Rust puro reutilizando `shared_kernel::Result`:
+Skills para Leptos SSR + Axum (workspace Cargo) com **todas as camadas DDD** — domínio Rust puro reutilizando `shared_kernel::DomainResult`:
 
 **Domínio e Aplicação:**
-- `frontend-entity-leptos`: entidade Rust puro com `shared_kernel::Result<T>` e factory `try_new()` — sem dependências Leptos
-- `frontend-usecase-leptos`: struct + `execute()` async retornando `Result<T>` — injeta `Arc<dyn Repository>`
+- `frontend-entity-leptos`: entidade Rust puro com `shared_kernel::DomainResult<T>` e factory `try_new()` — sem dependências Leptos
+- `frontend-usecase-leptos`: struct + `execute()` async retornando `DomainResult<T>` — injeta `Arc<dyn Repository>`
 - `frontend-repository-leptos`: `HttpRepository` com reqwest, DTO serde, mapeamento para entidade
 
 **Apresentação:**
 - `config-project-leptos`: bootstrap crate `web-leptos` com cargo-leptos, Tailwind v4, API em `:4000`
 - `config-shared-web-leptos`: shell admin Tailwind (sidebar colapsável, topbar, rodapé, dashboard vazio)
 - `frontend-page-leptos`: listagem SSR com `Resource` + UseCase, erros completos na UI
-- `frontend-form-leptos`: formulário com signals, submit via UseCase, exibe `Result::Err` completo
+- `frontend-form-leptos`: formulário com signals, submit via UseCase, exibe `Err(DomainErrors)` completo
 
 ### Skills Frontend Vue (sufixo `-vue`) — Clean Architecture completa
 

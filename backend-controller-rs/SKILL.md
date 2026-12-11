@@ -13,8 +13,8 @@ Handlers finos em `interfaces/http/handlers.rs`, rotas em `routes.rs` — delega
 ## Guidelines
 
 - Ler `references/handler-pattern-rs.md` antes de implementar.
-- Mapear `Result<_, Vec<DomainError>>` → `400 { "errors": [...] }` com a **lista completa** (§5.1), `404` para `None`, `500` para erros internos.
-- Extrair `State<AppState>` com use cases injetados (`Arc<dyn ...>`).
+- Mapear `DomainResult<_>` (`Err(DomainErrors)`) → `400 { "errors": [...] }` com a **lista completa** (§5.1), `404` para `None`, `500` para erros internos — usando `ErrorResponse` tipado e `StatusCode`.
+- Extrair `State<AppState>` com ports injetados no composition root (`Arc<dyn ...>`); não receber `PgPool` nem instanciar repositório no handler.
 - Prefixo de rota por BC: `/customers`, `/auth`.
 - Sem sqlx nem regras de domínio no handler.
 

@@ -47,7 +47,7 @@ mobile-dioxus/src/
 
 ## Integração com shared-kernel
 
-- `shared_kernel::Result<T>` (`Err(Vec<DomainError>)`) compartilhado entre o app e a API (`config-fullstack-rust-rs`).
+- `shared_kernel::DomainResult<T>` (`Err(DomainErrors)`) compartilhado entre o app e a API (`config-fullstack-rust-rs`).
 - `Result` do domínio **não** vaza para DTOs; o adapter converte.
 - Plataform bridges viram ports em `domain/ports/` + impl em `services/`.
 

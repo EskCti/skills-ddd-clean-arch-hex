@@ -12,6 +12,7 @@ on:
     branches: [main, develop]
   schedule:
     - cron: '0 3 * * *'
+  workflow_dispatch:
 
 jobs:
   quality:
@@ -63,7 +64,14 @@ jobs:
   memory-check:
     runs-on: ubuntu-latest
     needs: quality
-    if: github.event_name == 'pull_request' || github.event_name == 'schedule'
+    # Pesado: roda no schedule noturno e em PRs de épico/release (labels).
+    if: >-
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       (contains(github.event.pull_request.labels.*.name, 'epic') ||
+        contains(github.event.pull_request.labels.*.name, 'release') ||
+        contains(github.event.pull_request.labels.*.name, 'memory-check')))
 
     services:
       postgres:
@@ -98,6 +106,8 @@ jobs:
 ```
 
 > Ajuste `-p api` e paths de coverage conforme o workspace. O gate de coverage mede **domain + application de cada BC**: `infrastructure/` e `interfaces/` ficam fora da meta (adapter e HTTP são cobertos por E2E). Se um BC for um crate separado, rode o gate por crate (`-p <bc-crate>`). Ver também `memory-leak-check-rs.md`.
+>
+> **Gate do memory-check**: LeakSanitizer é caro (toolchain nightly + serial). Roda no **schedule noturno**, via **`workflow_dispatch`** e em PRs com label **`epic`**, **`release`** ou **`memory-check`** — não em todo PR. O fechamento local de épico continua obrigatório (`check-memory-rs.sh`).
 
 ## Fechamento de épico (local)
 

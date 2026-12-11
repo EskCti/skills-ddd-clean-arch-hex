@@ -1,6 +1,6 @@
 ---
 name: mobile-usecase-flutter
-stack: agnostic
+stack: dart
 description: Criar casos de uso Flutter em Dart puro com interface UseCase<Params, Result> e retorno Future<Result<T, Failure>>. Usar quando o pedido envolver use case Flutter, caso de uso mobile, lógica de negócio Dart, ou orquestração entre repository e entidade em Flutter.
 ---
 

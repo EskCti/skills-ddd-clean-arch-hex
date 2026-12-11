@@ -1,6 +1,6 @@
 ---
 name: mobile-form-flutter
-stack: agnostic
+stack: dart
 description: Criar ou revisar formulários Flutter com TextFormField, validação inline e submissão via Riverpod. Usar quando o pedido envolver formulário Flutter, TextFormField, Form widget, GlobalKey<FormState>, validação de campos, cadastro ou edição em Flutter.
 ---
 

@@ -17,16 +17,16 @@
 
 ```rust
 // modules/customers/domain/services/cpf_uniqueness.rs
-use shared_kernel::Result;
+use shared_kernel::{DomainError, DomainResult};
 
 use crate::modules::customers::domain::{Customer, Cpf};
 
 pub struct CpfUniquenessPolicy;
 
 impl CpfUniquenessPolicy {
-    pub fn ensure_unique(cpf: &Cpf, existing: &[Customer]) -> Result<()> {
+    pub fn ensure_unique(cpf: &Cpf, existing: &[Customer]) -> DomainResult<()> {
         if existing.iter().any(|c| c.cpf() == cpf) {
-            return Err(/* DomainError */);
+            return Err(DomainError::validation("CPF já cadastrado").into());
         }
         Ok(())
     }

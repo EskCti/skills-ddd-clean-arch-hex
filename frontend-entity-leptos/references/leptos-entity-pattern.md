@@ -1,9 +1,9 @@
-# Leptos Entity Pattern (Rust puro + shared_kernel::Result)
+# Leptos Entity Pattern (Rust puro + shared_kernel::DomainResult)
 
 ## Entidade — features/customers/domain/entity.rs
 
 ```rust
-use shared_kernel::{DomainError, Result};
+use shared_kernel::{DomainError, DomainErrors, DomainResult};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Customer {
@@ -15,29 +15,29 @@ pub struct Customer {
 }
 
 impl Customer {
-    pub fn try_new(id: String, name: String, email: String, cpf: String) -> Result<Self> {
-        let mut errors = Vec::new();
+    pub fn try_new(id: String, name: String, email: String, cpf: String) -> DomainResult<Self> {
+        let mut errors = DomainErrors::new();
 
         let name = name.trim().to_string();
         if name.len() < 2 {
-            errors.push(DomainError::validation("Nome deve ter pelo menos 2 caracteres"));
+            errors.add(DomainError::validation("Nome deve ter pelo menos 2 caracteres"));
         }
 
         let email = email.trim().to_lowercase();
         if !email.contains('@') || !email.contains('.') {
-            errors.push(DomainError::validation("Email inválido"));
+            errors.add(DomainError::validation("Email inválido"));
         }
 
         let cpf: String = cpf.chars().filter(|c| c.is_ascii_digit()).collect();
         if cpf.len() != 11 {
-            errors.push(DomainError::validation("CPF deve ter 11 dígitos"));
+            errors.add(DomainError::validation("CPF deve ter 11 dígitos"));
         }
 
         if !errors.is_empty() {
-            return Result::Err(errors);
+            return Err(errors);
         }
 
-        Result::Ok(Self {
+        Ok(Self {
             id,
             name,
             email,
@@ -62,20 +62,20 @@ impl Customer {
 
 ```rust
 use super::entity::Customer;
-use shared_kernel::Result;
+use shared_kernel::DomainResult;
 
 #[async_trait::async_trait]
 pub trait CustomerRepository: Send + Sync {
-    async fn find_all(&self) -> Result<Vec<Customer>>;
-    async fn find_by_id(&self, id: &str) -> Result<Customer>;
-    async fn find_by_email(&self, email: &str) -> Result<Option<Customer>>;
-    async fn create(&self, customer: &Customer) -> Result<Customer>;
+    async fn find_all(&self) -> DomainResult<Vec<Customer>>;
+    async fn find_by_id(&self, id: &str) -> DomainResult<Customer>;
+    async fn find_by_email(&self, email: &str) -> DomainResult<Option<Customer>>;
+    async fn create(&self, customer: &Customer) -> DomainResult<Customer>;
 }
 ```
 
 ## Checklist
 
 - [ ] Entidade em `domain/entity.rs` — sem `leptos`, `reqwest`, `serde`
-- [ ] `try_new()` acumula erros → `Result::Err(Vec<DomainError>)`
+- [ ] `try_new()` acumula erros → `Err(DomainErrors)` (lista completa)
 - [ ] Getters para campos (sem expor struct mutável)
 - [ ] Trait repository em `domain/ports.rs`

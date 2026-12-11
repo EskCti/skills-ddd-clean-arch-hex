@@ -102,7 +102,7 @@ Igual [Rust + Vue + Flutter](./rust-vue-flutter.md#etapa-3--bc-customers-backend
 
 ```
 openspec-propose "feat-customer-leptos"
-Frontend Entity (Leptos)       → Customer + shared_kernel::Result
+Frontend Entity (Leptos)       → Customer + shared_kernel::DomainResult
 Frontend UseCase (Leptos)      → CreateCustomer, ListCustomers
 Frontend Repository (Leptos)   → CustomerHttpRepository (reqwest → :4000)
 Frontend Page (Leptos)         → CustomerListPage (Resource + UseCase)

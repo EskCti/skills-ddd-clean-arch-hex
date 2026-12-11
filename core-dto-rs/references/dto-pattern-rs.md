@@ -8,7 +8,7 @@ DTOs são contratos da API na camada `application`: `Deserialize` para entrada H
 
 ```rust
 use serde::{Deserialize, Serialize};
-use shared_kernel::{Entity, EntityId, Result};
+use shared_kernel::{DomainResult, Entity, EntityId};
 
 use crate::modules::customers::domain::Customer;
 
@@ -30,7 +30,7 @@ pub struct CustomerOutput {
 
 ```rust
 impl CreateCustomerInput {
-    pub fn to_entity(&self, id: EntityId) -> Result<Customer> {
+    pub fn to_entity(&self, id: EntityId) -> DomainResult<Customer> {
         Customer::try_new(id, self.name.as_str(), self.email.as_str())
     }
 }
@@ -46,7 +46,7 @@ impl CustomerOutput {
 }
 ```
 
-> `Customer::try_new` valida e acumula `Vec<DomainError>` nos VOs — o DTO **não** valida regras de negócio, só transporta (`core-entity-rs`, `core-value-object-rs`).
+> `Customer::try_new` valida e acumula `DomainErrors` nos VOs — o DTO **não** valida regras de negócio, só transporta (`core-entity-rs`, `core-value-object-rs`).
 
 ## Uso
 

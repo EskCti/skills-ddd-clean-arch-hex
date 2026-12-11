@@ -1,11 +1,11 @@
-# Leptos UseCase Pattern (Rust puro + async Result)
+# Leptos UseCase Pattern (Rust puro + async DomainResult)
 
 ## CreateCustomer — application/create_customer.rs
 
 ```rust
 use std::sync::Arc;
 
-use shared_kernel::{DomainError, Result};
+use shared_kernel::{DomainError, DomainResult};
 
 use crate::features::customers::domain::entity::Customer;
 use crate::features::customers::domain::ports::CustomerRepository;
@@ -25,23 +25,23 @@ impl CreateCustomer {
         Self { repository }
     }
 
-    pub async fn execute(&self, input: CreateCustomerInput) -> Result<Customer> {
+    pub async fn execute(&self, input: CreateCustomerInput) -> DomainResult<Customer> {
         let entity = match Customer::try_new(
             uuid::Uuid::new_v4().to_string(),
             input.name,
             input.email,
             input.cpf,
         ) {
-            Result::Ok(entity) => entity,
-            Result::Err(errors) => return Result::Err(errors),
+            Ok(entity) => entity,
+            Err(errors) => return Err(errors),
         };
         // Regra: email único
         match self.repository.find_by_email(entity.email()).await {
-            Result::Ok(Some(_)) => {
-                return Result::Err(vec![DomainError::validation("Email já cadastrado")]);
+            Ok(Some(_)) => {
+                return Err(DomainError::validation("Email já cadastrado").into());
             }
-            Result::Ok(None) => {}
-            Result::Err(errors) => return Result::Err(errors),
+            Ok(None) => {}
+            Err(errors) => return Err(errors),
         }
         self.repository.create(&entity).await
     }
@@ -56,7 +56,7 @@ impl ListCustomers {
         Self { repository }
     }
 
-    pub async fn execute(&self) -> Result<Vec<Customer>> {
+    pub async fn execute(&self) -> DomainResult<Vec<Customer>> {
         self.repository.find_all().await
     }
 }
@@ -65,7 +65,7 @@ impl ListCustomers {
 ## Checklist
 
 - [ ] Use cases são structs Rust simples (sem `leptos::*`)
-- [ ] `execute()` é `async` e retorna `Result<T>`
+- [ ] `execute()` é `async` e retorna `DomainResult<T>`
 - [ ] Validações de domínio delegadas à entidade (`try_new`)
 - [ ] Regras de negócio no use case (email único, etc.)
 - [ ] Repository injetado via `Arc<dyn Trait>`
