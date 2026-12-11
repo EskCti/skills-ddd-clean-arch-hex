@@ -36,6 +36,7 @@ Guias em [`docs/tutorial/`](docs/tutorial/README.md):
 | # | Tutorial | Quando usar |
 |---|----------|-------------|
 | [01](docs/tutorial/01-pipeline-discovery-planning.md) | Análise e Planejamento (`req-*`) | Sempre primeiro — gera `backlog.md` |
+| [05](docs/tutorial/05-analise-greenfield.md) | Análise de Produto Novo (Greenfield) | Sem legado — elicitação, stakeholders, NFR, DDD, stories e DoR |
 | [02](docs/tutorial/02-fullstack-project-setup.md) | **Hub Full-Stack** | Escolher backend + frontend + mobile após análise |
 | — | [Stacks por combinação](docs/tutorial/README.md#fase-2--full-stack-escolher-combinação) | NestJS+Angular+Flutter, NestJS+Vue+Flutter, Axum+Leptos+Flutter, Spring+Vue, .NET+Angular+Android, etc. |
 | [Rust + Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md) | Microserviço Axum + app mobile Dioxus | Backend + mobile 100% Rust (sem web admin) |
@@ -68,7 +69,7 @@ As skills são **instruções para o agente** (Cursor/opencode/Claude/etc.), nã
 
 | Fase | Quando | Skill principal | Exemplo de pedido | Saída |
 |------|--------|-----------------|-------------------|-------|
-| 1. Descoberta | sistema novo/legado | `req-discovery` | "Analise `<path/URL>` e gere requisitos + análise DDD" | `docs/discovery/<sistema>/requirements.md`, `ddd-analysis.md` |
+| 1. Descoberta | legado: existe código; novo: sem código | `req-discovery` (legado) ou `requirements-elicitation` + `stakeholder-analysis` (novo) | "Analise `<path/URL>`..." / "Elicite requisitos do produto novo com entrevistas e stakeholders" | `docs/discovery/<sistema\|projeto>/...` |
 | 2. Modelagem DDD | após discovery | `req-ddd-modeling` | "Modele BCs, entidades, VOs e context map a partir do discovery" | `docs/modeling/<projeto>/ddd-{strategic,tactical}-model.md` |
 | 3. Planejamento | após modelagem | `req-agile-planning` | "Gere backlog por BC com Agent + Prompt por task" | `docs/planning/<projeto>/backlog.md` |
 | 4. Bootstrap | antes do 1º BC | `config-project-fullstack` ou `config-project-rs` | "Crie o projeto com Docker e CI/CD desde o início" | workspace + `AGENTS.md` |
@@ -98,6 +99,8 @@ Stack: **Axum + sqlx/Postgres** no backend e **Dioxus (iOS + Android)** no mobil
    > "Use `api-docs-rs` para gerar OpenAPI/Swagger em `/docs`."
 
 Passo a passo completo, com comandos, árvore de arquivos e prompts por skill: **[Microserviço Axum + Mobile Dioxus](docs/tutorial/stacks/rust-axum-dioxus.md)**.
+
+> Produto novo (sem legado)? Troque a etapa 1 pelo fluxo do **[Tutorial 05 — Greenfield](docs/tutorial/05-analise-greenfield.md)** (elicitação → stakeholders → NFR → DDD → stories/DoR).
 
 ### Onde ficam os artefatos
 
