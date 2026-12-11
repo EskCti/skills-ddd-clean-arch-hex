@@ -1,4 +1,4 @@
 interface:
   display_name: 'OpenSpec Explore'
-  short_description: 'Enter explore mode - a thinking partner for exploring ideas, investigating problems, and clarifying requirements. Use when the user wants to think through something before or durin'
+  short_description: 'Modo exploração: parceiro de pensamento para investigar ideias e clarificar requisitos.'
   default_prompt: 'Enter explore mode - a thinking partner for exploring ideas, investigating problems, and clarifying requirements. Use when the user wants to think through something before or during a change.'
