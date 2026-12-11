@@ -130,6 +130,7 @@ When editing any skill (`*/SKILL.md`):
 | Config          | `config-*`                 | Bootstrap/scaffolding de projeto, módulo ou infra                | TS, KT, CS, RS, Angular, Vue, Leptos, Flutter, Android |
 | Core       | `core-*`     | Padrões de domínio e aplicação (entity, VO, use case)            | TS, KT, CS, RS, Java             |
 | Backend    | `backend-*`  | Camada de infraestrutura/interface do backend                    | TS, KT, CS, RS, Java             |
+| API docs   | `api-docs-*` | Documentação OpenAPI/Swagger (utoipa) — DTOs e handlers          | Rust                             |
 | Frontend   | `frontend-*` | Camada de interface web (Tailwind + Next.js/Angular/Vue/Leptos) | TS, Angular, Vue, Leptos |
 | Mobile     | `mobile-*`   | Telas e formulários mobile (Flutter, Android Compose)            | Flutter, Android (Kotlin)    |
 | Mobile Dioxus | `core-dioxus-*`, `backend-dioxus-*`, `test-dioxus-*`, `config-dioxus-*`, `config-mobile-dioxus-*` | Telas, widgets, navegação, state, API client e CI/CD mobile (iOS + Android) | Rust (Dioxus) |
@@ -483,6 +484,7 @@ Canonical direction: `domain → shared kernel only`; `application → domain`; 
 | Infrastructure | Docker (produção)   | `config-docker`        | `config-docker-kt`       | `config-docker-cs`       | `config-docker-rs`       | `config-docker-java`     |
 | Infrastructure | CI/CD               | `config-cicd`          | `config-cicd-kt`         | `config-cicd-cs`         | `config-cicd-rs`         | `config-cicd-java`       |
 | Interface      | Controller          | `backend-controller` | `backend-controller-kt`  | `backend-controller-cs`  | `backend-controller-rs`  | `backend-controller-java` |
+| Interface      | OpenAPI docs        | —                    | —                        | —                        | `api-docs-rs`            | —                         |
 | Quality        | Unit tests          | `test-unit`            | `test-unit-kt`           | `test-unit-cs`           | `test-unit-rs`           | `test-unit-java`         |
 | Quality        | E2E tests           | `test-e2e`             | `test-e2e-kt`            | `test-e2e-cs`            | `test-e2e-rs`            | `test-e2e-java`           |
 | Bootstrap      | Project             | `config-project`       | `config-project-kt`      | `config-project-cs`      | `config-project-rs`      | `config-project-java`    |

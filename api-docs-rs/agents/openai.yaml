@@ -1,0 +1,4 @@
+interface:
+  display_name: 'API Docs (Rust / utoipa)'
+  short_description: 'OpenAPI/Swagger em Axum via utoipa (DTOs, handlers, /docs)'
+  default_prompt: 'Documente a API Axum com utoipa: derive ToSchema nos DTOs, anote handlers com #[utoipa::path], monte ApiDoc e sirva Swagger UI em /docs. Consultar references/utoipa-pattern.md.'

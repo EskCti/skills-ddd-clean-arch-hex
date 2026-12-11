@@ -32,8 +32,9 @@ project-root/
 3. `config-project-leptos` — frontend web SSR.
 4. `config-mobile-dioxus-rs` — app mobile.
 5. **Gerar clientes HTTP** a partir das rotas Axum (ver abaixo).
-6. `config-docker-rs` + `config-cicd-rs` + `config-dioxus-cicd-rs` — infra e pipelines.
-7. `config-fullstack-rust-rs` — validação de integração (CORS, envs, reverse proxy).
+6. (Opcional) `api-docs-rs` — OpenAPI/Swagger a partir dos DTOs/handlers Axum.
+7. `config-docker-rs` + `config-cicd-rs` + `config-dioxus-cicd-rs` — infra e pipelines.
+8. `config-fullstack-rust-rs` — validação de integração (CORS, envs, reverse proxy).
 
 ## Shared Kernel compartilhado
 

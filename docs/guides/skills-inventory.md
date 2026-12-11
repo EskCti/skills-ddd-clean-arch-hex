@@ -14,13 +14,14 @@ Fonte canônica das convenções: [`../../skills-standards.md`](../../skills-sta
 | Config / Bootstrap | `config-*` | 55 | Projeto, módulo, docker, CI/CD, auth, banco, shared kernel, Dioxus, AGENTS.md |
 | Núcleo (domínio + aplicação) | `core-*` | 40 | entity, value object, domain service, repository, use case, DTO, CQRS, Dioxus |
 | Backend (infra + interface) | `backend-*` | 11 | adapters de persistência e controllers |
+| API docs | `api-docs-*` | 1 | OpenAPI/Swagger (utoipa) |
 | Frontend web | `frontend-*` | 16 | entity → usecase → repository → page / form |
 | Mobile | `mobile-*` | 10 | entity → usecase → repository → screen / form |
 | Requisitos / Análise | `req-*` | 4 | discovery, modelagem DDD, migração, planejamento |
 | Qualidade | `test-*` | 12 | unit (≥95% domain+app) e e2e |
 | OpenSpec | `openspec-*` | 8 | propose → explore → apply → sync → archive |
 | Workflow | `git-*` | 1 | commits atômicos por área |
-| **Total** | | **178** | |
+| **Total** | | **179** | |
 
 Stacks suportadas: **TypeScript** (sem sufixo), **Kotlin** (`-kt`), **Java** (`-java`), **C#** (`-cs`), **Rust** (`-rs`), **Angular**, **Vue**, **Leptos**, **Dioxus**, **Flutter**, **Android**.
 
@@ -105,6 +106,7 @@ Contrato transversal: **`Result` com lista de erros** (ver `skills-standards.md 
 |----------|----------|----|------|----|------|
 | Persistence adapter | `backend-prisma-data` | `backend-data-kt` | `backend-data-java` | `backend-data-cs` | `backend-data-rs` |
 | Controller | `backend-controller` | `backend-controller-kt` | `backend-controller-java` | `backend-controller-cs` | `backend-controller-rs` |
+| API docs (OpenAPI) | — | — | — | — | `api-docs-rs` |
 
 ---
 

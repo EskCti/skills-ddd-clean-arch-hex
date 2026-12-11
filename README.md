@@ -149,6 +149,7 @@ Layout obrigatório: `config-shared-core-rs/references/rust-namespace-layout.md`
 **Infra e interface:**
 - `backend-data-rs`: adapters `*RepositorySqlx` + `CustomerRecord`
 - `backend-controller-rs`: handlers Axum em `interfaces/http`
+- `api-docs-rs`: OpenAPI/Swagger via utoipa (DTOs + handlers, `/docs`)
 - `test-unit-rs` / `test-e2e-rs`: domain+app e integração HTTP
 
 **Tutorial full-stack (Rust + Vue + Flutter):** [docs/tutorial/stacks/rust-vue-flutter.md](docs/tutorial/stacks/rust-vue-flutter.md)
