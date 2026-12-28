@@ -1,4 +1,4 @@
-# Dioxus — Padrão de CI/CD Mobile
+# Dioxus — Padrão de CI/CD Mobile (Dioxus 0.7 / `dx`)
 
 ## CI (PR) — `.github/workflows/ci.yml`
 
@@ -12,30 +12,36 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy, rustfmt
-      - run: cargo fmt --check
+          components: clippy, rustfmt, llvm-tools-preview
+      - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
-      - run: cargo install cargo-llvm-cov --locked
-      - run: cargo llvm-cov --workspace --fail-under-lines 95
+      - name: Mobile domain/application boundary check
+        run: bash scripts/check-mobile-boundaries.sh
+      - name: Coverage gate — mobile-dioxus domain+application ≥95%
+        run: >-
+          cargo llvm-cov -p mobile-dioxus --lib --summary-only --fail-under-lines 95
+          --ignore-filename-regex '(infrastructure|presentation|services|navigation|widgets|shared|app\.rs|main\.rs)'
 ```
 
-## Build Android (release) — `release-android.yml`
+> O job de memory-check (nightly/LeakSanitizer ou valgrind) fica separado e é condicional a schedule/dispatch/labels — ver `config-cicd-rs`.
 
-- Job em `ubuntu-latest` com `cargo-mobile` instalado.
-- `cargo mobile build --platform android --release`
-- Assinar AAB com keystore: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS` (secrets).
-- Upload de artefato; publicação via `fastlane supply`/`google-play` (opcional).
+## Build nativo Android — `.github/workflows/mobile-native.yml`
 
-## Build iOS (release) — `release-ios.yml`
+- Gatilho apenas `workflow_dispatch` e `push` em tags `v*` (nunca em PR).
+- Runner `ubuntu-latest` com `actions/setup-java@v4` (Java 17), `android-actions/setup-android@v3` e Rust targets Android.
+- Instalar CLI pinado: `cargo install dioxus-cli --version 0.7.10 --locked`.
+- Build sem assinatura: `(cd crates/mobile-dioxus && dx build --platform android --features mobile)`.
 
-- Job em `macos-latest` com `cargo-mobile` e Xcode.
-- `cargo mobile build --platform ios --release`
-- Assinar com certificado + provisioning profile (secrets).
-- Upload para App Store Connect via `fastlane`/`altool`.
+## Build nativo iOS (simulador) — `.github/workflows/mobile-native.yml`
+
+- Runner `macos-latest` com Xcode/simulador e Rust targets `aarch64-apple-ios`, `aarch64-apple-ios-sim`, `x86_64-apple-ios`.
+- Instalar CLI pinado: `cargo install dioxus-cli --version 0.7.10 --locked`.
+- Build sem assinatura: `(cd crates/mobile-dioxus && dx build --platform ios --features mobile)`.
 
 ## Regras de segurança
 
-- Keystores/certificados **nunca** no repo (`.gitignore` + secrets).
-- Release somente em tag `v*`; PRs apenas quality.
-- Secrets referenciados como `${{ secrets.* }}`.
+- Keystores/certificados/provisioning profiles **nunca** no repo (`.gitignore` + GitHub Secrets).
+- Builds nativos são opcionais (manual/tag) e não exigem segredos de assinatura em PRs.
+- Secrets referenciados como `${{ secrets.* }}` apenas em workflows de release.
+- `DUX_API_BASE_URL` é compile-time (`option_env!`); injete no step de build nativo se necessário.

@@ -2,7 +2,7 @@
 
 **Combinação**: Backend Rust (Axum + sqlx + Postgres) · Mobile Rust (Dioxus, iOS + Android) · **sem frontend web**.
 
-**Pré-requisitos**: [Tutorial 01 — Análise e Planejamento](../01-pipeline-discovery-planning.md) · [Tutorial 02 — Hub Full-Stack](../02-fullstack-project-setup.md) · Rust toolchain, `cargo-mobile`, Android SDK e/ou Xcode.
+**Pré-requisitos**: [Tutorial 01 — Análise e Planejamento](../01-pipeline-discovery-planning.md) · [Tutorial 02 — Hub Full-Stack](../02-fullstack-project-setup.md) · Rust toolchain, Dioxus CLI (`dx` 0.7.x), Android SDK/NDK e/ou Xcode.
 
 **Quando usar**: API REST em Rust consumida por um app mobile **100% Rust**, compartilhando `shared-kernel` e DTOs. Para a variante com web, veja [Rust + Leptos + Flutter](./rust-leptos-flutter.md).
 
@@ -82,27 +82,25 @@ Se o agent não gerar o scaffold, siga [`mobile-bootstrap-pattern.md`](../../../
 
 ```bash
 cargo new --lib crates/mobile-dioxus
-# Cargo.toml: crate-type = ["lib", "cdylib", "staticlib"]; adicionar ao [workspace].members
-cargo install --locked cargo-mobile
-cd crates/mobile-dioxus
-cargo mobile init --platform android
+# Cargo.toml: crate-type = ["lib", "cdylib", "staticlib"]; features default/desktop/mobile; adicionar ao [workspace].members
+rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+cargo install dioxus-cli --version 0.7.10 --locked   # ou binário dx 0.7.10
 ```
 
-Configuração:
+Configuração (compile-time via `option_env!`; exporte antes do build):
 
 ```bash
-# crates/mobile-dioxus/.env
 DUX_API_BASE_URL=http://10.0.2.2:4000   # Android emulator
 # iOS simulator / desktop: http://localhost:4000
 ```
 
-No backend, libere CORS para a origem de dev do app. Depois, monte o shell:
+No backend, libere CORS para a origem de dev do web/desktop se necessário (mobile nativo não sofre CORS). Depois, monte o shell:
 
-- **Agent:** `Core Dioxus State (Rust)` — stores globais + persistência.
+- **Agent:** `Core Dioxus State (Rust)` — stores/sessão.
 - **Agent:** `Core Dioxus Navigation (Rust)` — rotas tipadas e guards.
 - **Agent:** `Core Dioxus Widget (Rust)` — widgets reutilizáveis.
 
-Validação: `cargo run -p mobile-dioxus` (desktop) e `cargo mobile build --platform android`.
+Validação no host: `cargo test -p mobile-dioxus` e `bash scripts/check-mobile-boundaries.sh`; build nativo: `(cd crates/mobile-dioxus && dx build --platform android --features mobile)`.
 
 ---
 
@@ -116,10 +114,10 @@ Crie o módulo e siga a ordem de camadas:
 | 2 | `domain:vo` | `Core Value Object (Rust)` | "Crie `CustomerName` e `Email` com validação acumulando `DomainErrors`." |
 | 3 | `domain:entity` | `Core Entity (Rust)` | "Crie `Customer` com `try_new` combinando os VOs e `DomainResult`." |
 | 4 | `domain:repository` | `Core Repository (Rust)` | "Crie o port `CustomerRepository` (`save`, `find_by_id`, `find_by_email`)." |
-| 5 | `app:dto` | `Core DTO (Rust)` | "Crie `CreateCustomerInput` e `CustomerOutput` (serde)." |
-| 6 | `app:usecase` | `Core Use Case (Rust)` | "Crie `CreateCustomer` e `FindCustomerById` retornando `DomainResult`." |
+| 5 | `app:dto` | `Core DTO (Rust)` | "Crie `CreateCustomerInDTO` e `CustomerOutDTO` (serde)." |
+| 6 | `app:usecase` | `Core Use Case (Rust)` | "Crie `CreateCustomerUseCase` e `GetCustomerByIdUseCase` retornando `DomainResult`." |
 | 7 | `app:query` | `Core Query CQRS (Rust)` | "Crie a query de listagem read-only." |
-| 8 | `infra:persistence` | `Backend Data (Rust)` | "Implemente `CustomerRepositorySqlx` mapeando sqlx → `DomainError`." |
+| 8 | `infra:persistence` | `Backend Data (Rust)` | "Implemente `CustomerSqlxRepository` mapeando sqlx → `DomainError`." |
 | 9 | `infra:migration` | `Config SQLx (Rust)` | "Crie a migration `customers` e rode `sqlx migrate run`." |
 | 10 | `interface:controller` | `Backend Controller (Rust)` | "Crie handlers Axum com `ErrorResponse` tipado e `StatusCode` (lista completa de erros)." |
 | 11 | `interface:docs` | `API Docs (Rust / utoipa)` | "Gere OpenAPI/Swagger em `/docs` a partir dos DTOs e handlers." |
@@ -154,11 +152,13 @@ No crate `crates/mobile-dioxus/src/features/customers/`:
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-cargo llvm-cov --workspace --fail-under-lines 95 \
-  --ignore-filename-regex '(tests/|main\.rs|config\.rs|infrastructure/|interfaces/)'
-bash config-cicd-rs/scripts/check-memory-rs.sh
-cargo mobile build --release --platform android
-cargo mobile build --release --platform ios
+cargo llvm-cov -p api --lib --summary-only --fail-under-lines 95 \
+  --ignore-filename-regex '(infrastructure|interfaces)'
+cargo llvm-cov -p mobile-dioxus --lib --summary-only --fail-under-lines 95 \
+  --ignore-filename-regex '(infrastructure|presentation|services|navigation|widgets|shared|app\.rs|main\.rs)'
+bash scripts/check-mobile-boundaries.sh
+bash scripts/check-memory-rs.sh
+(cd crates/mobile-dioxus && dx build --platform android --features mobile)
 ```
 
 **Definition of Done do épico**: unit ≥95% domain+app, E2E do fluxo crítico, CI verde (e `memory-check` em Rust), `AGENTS.md` atualizado e commits atômicos (`git-organized-commits`).
@@ -198,11 +198,11 @@ project-root/
 │   ├── shared-kernel/             # DomainResult, Entity, VO, UseCase
 │   ├── api/                       # Axum (:4000)
 │   │   └── src/modules/customers/{domain,application,infrastructure,interfaces}
-│   └── mobile-dioxus/             # Dioxus (iOS + Android)
-│       └── src/features/customers/{domain,application,infrastructure,presentation}
-├── android/                       # cargo-mobile
-└── ios/                           # cargo-mobile
+│   └── mobile-dioxus/             # Dioxus 0.7 (iOS + Android via WebView; desktop dev)
+│       ├── src/features/customers/{domain,application,infrastructure,presentation}
+│       └── assets/style.css       # CSS estático (exceção ao Tailwind do web)
 ```
+> Builds nativos via `dx` geram artefatos em `target/dx` (sem pastas `android/`/`ios/` versionadas).
 
 ---
 

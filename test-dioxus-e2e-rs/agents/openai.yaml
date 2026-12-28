@@ -1,4 +1,4 @@
 interface:
   display_name: 'Test Dioxus E2E (Rust)'
-  short_description: 'E2E de fluxos críticos com simulação de interação'
-  default_prompt: 'Escreva testes E2E do app Dioxus (login, listagem, CRUD) com dioxus-testing contra API real de teste. Verifique a exibição da lista completa de erros. Consultar references/dioxus-e2e-pattern.md.'
+  short_description: 'E2E de contrato do app Dioxus 0.7 contra stub Axum (sem Postgres/device)'
+  default_prompt: 'Escreva testes E2E de contrato do app Dioxus 0.7 com ApiClient/adapters/SessionManager reais contra stub Axum em porta efêmera: login 200/401, 401 autenticado, logout 204, retry 503→200 sem retry 4xx, perfil, projetos e showcase público. Consultar references/dioxus-e2e-pattern.md.'

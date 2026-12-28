@@ -5,19 +5,21 @@
 ```rust
 pub enum ApiError {
     Network(String),
+    Timeout,
     Parse,
-    External(Vec<String>),   // lista de erros do backend ({ errors: [...] })
-    Unauthorized,
+    Unauthorized(Vec<String>), // 401 preservando { errors: [...] }
+    External(Vec<String>),     // demais erros preservando { errors: [...] }
 }
 ```
 
 ## Regras
 
-- **Nunca** colapsar a lista `{ errors: [...] }` para um único `message` — preservar `External(Vec<String>)`.
-- Mapear `401` → `Unauthorized` (para o store de auth invalidar sessão).
-- Retry: `5xx` e timeouts com jitter; `4xx` sem retry.
-- Caching: memo para leituras; invalidar em escrita.
+- **Nunca** colapsar a lista `{ errors: [...] }` para um único `message` — preservar a lista completa (RN-008).
+- Mapear `401` → `Unauthorized(Vec<String>)`; em requisição autenticada (com Bearer token) acionar `SessionInvalidatorPort`; em login (cliente sem token/invalidator) apenas retornar os erros.
+- Retry: apenas GET para `5xx`/timeout com backoff exponencial + jitter (máx. 2), atraso injetável; `4xx` sem retry.
+- Tratar `204` sem parse de JSON (logout).
+- Caching: em memória (TTL/limite) apenas para leituras públicas; invalidar em escrita.
 
 ## Integração com ports
 
-- Repository port (`domain/ports/repository.rs`) é implementado pelo `ApiClient` (adapter), convertendo `ApiError` → `shared_kernel::DomainResult`.
+- Repository port (`domain/ports.rs` ou `domain/ports/<...>.rs`) é implementado pelo adapter HTTP em `features/<bc>/infrastructure/`, convertendo `ApiError` → `shared_kernel::DomainResult`.
