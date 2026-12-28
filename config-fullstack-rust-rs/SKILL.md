@@ -8,7 +8,7 @@ description: Orquestrar projeto full-stack Rust — Axum (backend) + Leptos (web
 
 ## Overview
 
-Orquestra um projeto **full-stack Rust**: backend **Axum** (`config-project-rs`), frontend web **Leptos** (`config-project-leptos`) e app mobile **Dioxus** (`config-mobile-dioxus-rs`), com **Shared Kernel** (`config-shared-core-rs`) compartilhado entre todos e **geração automática de clientes HTTP** a partir das rotas Axum.
+Orquestra um projeto **full-stack Rust**: backend **Axum** (`config-project-rs`), frontend web **Leptos** (`config-project-leptos`) e app mobile **Dioxus 0.7** (`config-mobile-dioxus-rs`), com **Shared Kernel** (`config-shared-core-rs`) compartilhado entre todos e clientes HTTP tipados alinhados às rotas Axum.
 
 ## Estrutura do monorepo (Cargo workspace)
 
@@ -39,14 +39,14 @@ project-root/
 ## Shared Kernel compartilhado
 
 - `shared_kernel::DomainResult<T>` (`Err(DomainErrors)`) é o contrato de erros em **todos** os crates (backend, web, mobile).
-- DTOs de `application/dto.rs` do backend são reutilizados (serde) pelos clientes Leptos/Dioxus.
-- Regra: **nunca** duplicar tipos de domínio no frontend/mobile — importar do `shared-kernel`.
+- Os DTOs do contrato HTTP vivem em `application/dto.rs` do backend e são **espelhados** (serde) nos clientes Leptos/Dioxus em `features/<bc>/application/dto.rs`; os clientes não importam o crate `api` (workspace). Compartilha-se apenas o `shared-kernel`.
+- Regra: **nunca** duplicar tipos de domínio no frontend/mobile — importar do `shared-kernel`; DTOs de contrato são espelhados e mapeados para entidades/VOs de apresentação.
 
-## Geração de clientes HTTP a partir das rotas Axum
+## Clientes HTTP a partir das rotas Axum
 
-- Padrão: rotas Axum declaradas em `interfaces/http/routes.rs` são a fonte de verdade.
-- Gerar clientes tipados (Leptos: `frontend-repository-leptos`; Dioxus: `backend-dioxus-api-client-rs`) com os mesmos DTOs.
-- Manter contrato de erros: clientes parseiam `{ errors: [...] }` e expõem a lista completa.
+- Padrão: rotas Axum declaradas em `interfaces/http/mod.rs` + `handlers.rs` (ou `routes.rs` quando o BC separar) são a fonte de verdade do contrato.
+- Implementar clientes tipados (Leptos: `frontend-repository-leptos`; Dioxus: `backend-dioxus-api-client-rs`) espelhando DTOs/erros, com base URL injetável (`API_BASE_URL`/`DUX_API_BASE_URL`).
+- Manter contrato de erros: clientes parseiam `{ errors: [...] }` e expõem a lista completa; `204` sem corpo no logout.
 
 ## Integração
 

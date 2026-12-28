@@ -86,6 +86,7 @@ Regras:
 - **Next.js**: após `config-project`, executar `config-shared-web` (Tailwind + tokens CSS + Shadcn + sidebar/topbar).
 - **Tokens de tema**: reutilizar variáveis CSS (`--background`, `--primary`, etc.) alinhadas ao padrão de `config-shared-web/templates/base/src/app/globals.css`.
 - **Exceções** devem ser documentadas explicitamente no skill ou ADR do projeto.
+- **Exceção mobile (Dioxus)**: o app mobile em `crates/mobile-dioxus` usa CSS estático em `assets/style.css` (sem pipeline Tailwind/Node), documentado no `AGENTS.md` do crate.
 
 Consultar:
 
@@ -160,7 +161,7 @@ When editing any skill (`*/SKILL.md`):
 | Leptos            | `-leptos`   | Leptos SSR + cargo-leptos + Tailwind | Templates + scripts                              |
 | Flutter           | `-flutter`  | Flutter + Riverpod + Dio          | Templates                                           |
 | Android           | `-android`  | Jetpack Compose + Hilt + Retrofit | Templates                                           |
-| **Dioxus (mobile)** | `-dioxus-rs` | Dioxus Mobile (iOS + Android) + cargo-mobile + Tailwind/CSS | Templates + scripts |
+| **Dioxus (mobile)** | `-dioxus-rs` | Dioxus 0.7 + `dx` (WebView; iOS/Android/desktop dev) + CSS estático | Templates + scripts |
 | Language-agnostic | (none)      | —                                 | `req-discovery`, `req-agile-planning`, `openspec-*` |
 
 ### Source vs Target
@@ -230,6 +231,7 @@ Regras:
 - Revisão: read-only.
 - Todo agente lê `AGENTS.md`, este arquivo e os documentos donos do projeto.
 - Agentes canônicos: `.opencode/agent/` (`ddd-lead`, `analysis-specialist`, `domain-architect`, `delivery-planner`, `ddd-implementer`, `quality-reviewer`).
+- **OpenSpec em projetos**: `openspec/config.yaml` é o dono do `context`/`rules`/`operations` lidos por `/opsx-propose`, `/opsx-explore` e `/opsx-apply`; ele deve declarar DDD/Clean/Hexagonal, stack, camadas e skills obrigatórias, apontando para `AGENTS.md` e docs donos em vez de duplicá-los.
 
 ## 6. Quick Examples (TypeScript)
 

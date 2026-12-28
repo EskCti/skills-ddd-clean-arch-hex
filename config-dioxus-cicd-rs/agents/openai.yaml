@@ -1,4 +1,4 @@
 interface:
   display_name: 'Config Dioxus CI/CD (Rust)'
-  short_description: 'Pipeline mobile iOS+Android com assinatura e publicação em stores'
-  default_prompt: 'Configure o CI/CD do app Dioxus: CI (fmt/clippy/test/coverage ≥95%) + build Android AAB assinado e iOS IPA, publicação em Play/App Store via tag. Consultar references/cicd-dioxus-pattern.md.'
+  short_description: 'Pipeline mobile Dioxus 0.7 (dx): gates no PR e builds nativos opcionais'
+  default_prompt: 'Configure o CI/CD do app Dioxus 0.7: CI no PR com fmt/clippy/test/coverage domain+application ≥95%/boundary/memory-check e workflow mobile-native.yml (dx 0.7.10) manual/tag para builds Android/iOS sem assinatura. Consultar references/cicd-dioxus-pattern.md.'

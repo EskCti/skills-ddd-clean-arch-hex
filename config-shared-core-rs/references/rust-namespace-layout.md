@@ -18,39 +18,32 @@ Organize por **Bounded Context** (módulo) e **camada arquitetural**. O tipo pri
 
 ## Árvore padrão por Bounded Context
 
-Cada BC é um módulo em `crates/api/src/modules/<bc>/` (kebab-case na pasta, snake_case no `mod`):
+Cada BC é um módulo em `crates/api/src/modules/<bc>/` (kebab-case na pasta, snake_case no `mod`). Arquivos podem ser **flat por camada** (padrão do Portfolio Hub: `entities.rs`/`<aggregate>.rs`, `value_objects.rs`, `ports.rs`) ou subpastas por tipo — o que importa é o path lógico sem submódulo redundante e seguir o `AGENTS.md` do crate:
 
 ```
 modules/customers/
 ├── mod.rs                 # re-export público do BC
 ├── domain/
-│   ├── mod.rs             # pub use entity::Customer; pub mod ports; pub mod value_objects;
-│   ├── entity.rs          # struct Customer
-│   ├── services/          # domain services (Policy, Calculator) — core-domain-service-rs
-│   │   └── mod.rs
-│   ├── ports/
-│   │   ├── mod.rs
-│   │   └── repository.rs  # trait CustomerRepository
-│   └── value_objects/
-│       ├── mod.rs
-│       ├── email.rs       # struct Email
-│       └── cpf.rs
+│   ├── mod.rs             # pub use ...; pub mod ports; pub mod value_objects;
+│   ├── entity.rs          # struct Customer (ou <aggregate>.rs / entities.rs)
+│   ├── services.rs        # domain services (Policy, Calculator) — core-domain-service-rs
+│   ├── ports.rs           # traits (ex.: CustomerRepository) — ou ports/repository.rs
+│   └── value_objects.rs   # structs Email, Cpf — ou value_objects/<vo>.rs
 ├── application/
 │   ├── mod.rs
-│   ├── dto.rs             # CreateCustomerInput, CustomerOutput
-│   ├── create_customer.rs # CreateCustomer (handler / use case)
-│   └── find_by_id.rs      # FindCustomerById (query)
+│   ├── dto.rs             # CreateCustomerInDTO, CustomerOutDTO (ou *Params p/ query)
+│   ├── create_customer.rs # CreateCustomerUseCase (handler / use case)
+│   └── get_customer.rs    # GetCustomerByIdUseCase (query)
 ├── infrastructure/
 │   ├── mod.rs
-│   └── persistence/
+│   └── persistence/       # ou flat (ex.: sqlx_customer_repository.rs)
 │       ├── mod.rs
-│       └── repository_sqlx.rs  # struct CustomerRepositorySqlx implements CustomerRepository
+│       └── repository_sqlx.rs  # struct CustomerSqlxRepository implements CustomerRepository
 └── interfaces/
     ├── mod.rs
     └── http/
-        ├── mod.rs
-        ├── routes.rs
-        └── handlers.rs
+        ├── mod.rs         # router do BC (ou routes.rs)
+        └── handlers.rs    # handlers thin
 ```
 
 ## Paths Rust resultantes
@@ -62,11 +55,11 @@ crate::modules::customers::domain::Email
 crate::modules::customers::domain::ports::CustomerRepository
 
 // Aplicação
-crate::modules::customers::application::CreateCustomer
-crate::modules::customers::application::CustomerOutput
+crate::modules::customers::application::CreateCustomerUseCase
+crate::modules::customers::application::CustomerOutDTO
 
 // Infra (adapter com nome distinto do port)
-crate::modules::customers::infrastructure::persistence::CustomerRepositorySqlx
+crate::modules::customers::infrastructure::persistence::CustomerSqlxRepository
 
 // HTTP (Axum)
 crate::modules::customers::interfaces::http::create_customer
@@ -76,13 +69,15 @@ crate::modules::customers::interfaces::http::create_customer
 
 | Regra | Detalhe |
 |-------|---------|
-| Um tipo principal por arquivo | `entity.rs` → `Customer`; `email.rs` → `Email` |
+| Path lógico flat por camada | `domain::Customer`, `domain::Email`, `domain::ports::CustomerRepository` |
+| Arquivos por camada | `domain/entities.rs` ou `<aggregate>.rs`; `domain/value_objects.rs` ou `value_objects/<vo>.rs`; `domain/ports.rs` ou `ports/<...>.rs` (siga o `AGENTS.md` do crate) |
 | Pasta BC | kebab-case: `modules/customers/` |
 | Módulo Rust | snake_case: `mod customers;` |
-| Port (trait) | sempre em `domain::ports`, sufixo descritivo no adapter (`*Sqlx`, `*Postgres`) |
+| Port (trait) | sempre em `domain::ports`, adapter com nome distinto (`*SqlxRepository`/`*RepositorySqlx`) |
 | Record de persistência | `CustomerRecord` ou `customer_row` — **nunca** `Customer` na infra |
-| DTO | sufixo `Input` / `Output` ou `Dto` na camada `application` |
-| Handlers HTTP | funções em `interfaces::http`, thin — delegam ao use case |
+| DTO | sufixo `InDTO` / `OutDTO` (ou `*Params` para query) na camada `application`; siga o `AGENTS.md` do crate |
+| Use case/query | sufixo `UseCase` (`LoginUseCase`, `GetHealthDashboardUseCase`, `CreateCustomerUseCase`); siga o `AGENTS.md` do crate |
+| Handlers HTTP | funções em `interfaces::http::handlers`, thin — delegam ao use case; rotas em `interfaces/http/mod.rs` (ou `routes.rs`) |
 
 ## Workspace Cargo (bootstrap)
 

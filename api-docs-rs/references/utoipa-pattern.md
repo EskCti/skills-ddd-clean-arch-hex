@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 #[derive(Debug, Deserialize, ToSchema)]
-pub struct CreateCustomerInput {
+pub struct CreateCustomerInDTO {
     #[schema(example = "Ana", min_length = 2)]
     pub name: String,
     #[schema(example = "ana@example.com", format = "email")]
@@ -48,13 +48,13 @@ use axum::http::StatusCode;
 use axum::Json;
 
 use crate::AppState;
-use crate::modules::customers::application::{CreateCustomer, CreateCustomerInput};
+use crate::modules::customers::application::{CreateCustomerInDTO, CreateCustomerUseCase};
 
 #[utoipa::path(
     post,
     path = "/customers",
     tag = "customers",
-    request_body = CreateCustomerInput,
+    request_body = CreateCustomerInDTO,
     responses(
         (status = 201, description = "Cliente criado", body = CustomerResponse),
         (status = 400, description = "Erro de validação", body = ErrorResponse),
@@ -62,9 +62,9 @@ use crate::modules::customers::application::{CreateCustomer, CreateCustomerInput
 )]
 pub async fn create_customer(
     State(state): State<AppState>,
-    Json(input): Json<CreateCustomerInput>,
+    Json(input): Json<CreateCustomerInDTO>,
 ) -> Result<(StatusCode, Json<CustomerResponse>), (StatusCode, Json<ErrorResponse>)> {
-    let use_case = CreateCustomer {
+    let use_case = CreateCustomerUseCase {
         repository: state.repository.clone(),
     };
     match use_case.execute(input).await {
@@ -86,7 +86,7 @@ use utoipa::OpenApi;
 #[openapi(
     info(title = "Customers API", version = "1.0.0"),
     paths(create_customer, find_customer_by_id),
-    components(schemas(CreateCustomerInput, CustomerResponse, ErrorResponse))
+    components(schemas(CreateCustomerInDTO, CustomerResponse, ErrorResponse))
 )]
 pub struct ApiDoc;
 ```
@@ -118,7 +118,7 @@ Declare o security scheme no `ApiDoc` e aplique nas rotas protegidas:
     info(title = "Customers API", version = "1.0.0"),
     paths(create_customer, find_customer_by_id),
     components(
-        schemas(CreateCustomerInput, CustomerResponse, ErrorResponse),
+        schemas(CreateCustomerInDTO, CustomerResponse, ErrorResponse),
         security_schemes(
             ("bearer_auth" = (type = "http", scheme = "bearer", bearer_format = "JWT"))
         )

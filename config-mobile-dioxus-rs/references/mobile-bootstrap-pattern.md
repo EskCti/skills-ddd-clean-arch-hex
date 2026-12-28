@@ -1,80 +1,116 @@
-# Dioxus Mobile — Padrão de Bootstrap
+# Dioxus Mobile — Padrão de Bootstrap (Dioxus 0.7 / `dx`)
 
 ## Pré-requisitos
 
-- Runtime do Rust: `rustup` com targets `aarch64-linux-android`, `x86_64-apple-ios` (ou macOS `aarch64-apple-ios`).
-- `cargo-mobile` instalado:
-  ```bash
-  cargo install --locked cargo-mobile
-  ```
+- Workspace Cargo existente (`config-project-rs`).
+- Host/CI Linux: apenas `rustup` estável (features padrão do crate não puxam GTK/WebKit).
+- Builds nativos (opcionais, manual/tag):
+  - Rust targets Android: `rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android`
+  - CLI `dx` 0.7.x: `cargo install dioxus-cli --version 0.7.10 --locked` (ou binário `dx-x86_64-unknown-linux-gnu`)
+  - Android: Java 17, Android SDK + NDK (`ANDROID_HOME`, `ANDROID_NDK_HOME`); iOS: macOS + Xcode/simulador.
+
+> **Não** usar `cargo-mobile`, Dioxus 0.6 nem pastas `android/`/`ios/` geradas no repo. O `dx` gera os artefatos de bundle em `target/dx` (fora do versionamento).
 
 ## Cargo.toml (crate `mobile-dioxus`)
 
 ```toml
 [package]
 name = "mobile-dioxus"
+version = "0.1.0"
 edition = "2021"
 
 [lib]
 crate-type = ["lib", "cdylib", "staticlib"]
 
+[[bin]]
+name = "mobile-dioxus"
+path = "src/main.rs"
+
 [features]
-default = ["web"]
-web = ["dep:dioxus"]
-# dioxus possui suporte mobile nativo independente de SSR:
-# em Dioxus 0.6+, o target pode ser desktop/native/mobile via dioxus-native;
-# aqui mantemos o crate como app sem SSR (mobile e desktop).
+default = []
+desktop = ["dioxus/desktop", "dioxus/launch"]
+mobile = ["dioxus/mobile", "dioxus/launch"]
 
 [dependencies]
-dioxus = "0.6"
-dioxus-router = "0.6"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+dioxus = { version = "0.7", default-features = false, features = ["lib"] }
+dioxus-router = "0.7"
+serde = { workspace = true }
+serde_json = { workspace = true }
+shared-kernel = { workspace = true }
+async-trait = { workspace = true }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
-shared-kernel = { path = "../../shared-kernel" }
+tokio = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+rand = { workspace = true }
 
 [dev-dependencies]
-tokio = { version = "1", features = ["full"] }
-
-[workspace]
+dioxus-ssr = "0.7"
+axum = { workspace = true }
+http-body-util = { workspace = true }
+tower = { workspace = true }
+tokio = { workspace = true }
 ```
 
-> **Workspace**: `mobile-dioxus` entra nos `[workspace].members` do `Cargo.toml` raiz (igual `web-leptos`). Se não fizer SSR, não precisa de `leptos`.
+> **Workspace**: adicionar `"crates/mobile-dioxus"` em `[workspace].members` no `Cargo.toml` raiz e commitar `Cargo.lock`.
+> **Features**: `default = []` permite `cargo check/clippy/test -p mobile-dioxus` no host sem renderer; `desktop`/`mobile` habilitam o renderer WebView + `dioxus/launch`. Em Dioxus 0.7, `mobile` depende de `dioxus-desktop`, não de `dioxus/native`.
 
-## Entrypoints (`main.rs`)
+## Dioxus.toml
 
-Abordagem com **dioxus-native / cargo-mobile**:
+```toml
+[application]
+name = "portfolio-mobile"
+default_platform = "mobile"
+
+[web.app]
+title = "Portfolio Hub Mobile"
+
+[web.resource]
+style = ["assets/style.css"]
+```
+
+## Entrypoints
+
+`main.rs` só chama `launch` sob feature de renderer; no host há fallback para compilar o binário:
 
 ```rust
-// main.rs — o cargo-mobile gera o entrypoint do platform
-use dioxus::prelude::*;
-use mobile_dioxus::app::App;
-
+#[cfg(any(feature = "desktop", feature = "mobile"))]
 fn main() {
-    dioxus::launch(App);
+    dioxus::launch(mobile_dioxus::app::App);
+}
+
+#[cfg(not(any(feature = "desktop", feature = "mobile")))]
+fn main() {
+    eprintln!("mobile-dioxus sem renderer: use --features desktop ou --features mobile");
 }
 ```
 
-E o `lib.rs` expõe a `App` para os runners de plataforma:
+`lib.rs` expõe os módulos públicos:
 
 ```rust
 pub mod app;
 pub mod features;
+pub mod navigation;
+pub mod services;
+pub mod shared;
+pub mod widgets;
 ```
 
 ## Configuração
 
-- `.env.example`:
-  ```
-  DUX_API_BASE_URL=http://10.0.2.2:4000   # Android emulator
-  ```
-- CORS: no crate `api`, liberar origem/origem de dev do app.
-- Em produção: injetar `Default` URL via `DEFAULT_BASE_URL` do compile-time.
+- `DUX_API_BASE_URL` é lida em **compile-time** (`option_env!`) com fallback `http://localhost:4000`; emulador Android usa `http://10.0.2.2:4000`. Documentar no `.env.example` e exportar antes do build (`dx serve`/`dx build`).
+- Cliente HTTP tipado em `services/api_client.rs` (base URL injetável, `TokenProvider`, `SessionInvalidatorPort`, retry GET 5xx/timeout, `204`, `{ "errors": [...] }`).
+- Estilo: CSS estático em `assets/style.css` (exceção documentada ao Tailwind do web).
 
 ## Validação
 
 ```bash
+# Host (sem toolchain móvel)
 cargo check -p mobile-dioxus
+cargo clippy -p mobile-dioxus --all-targets -- -D warnings
 cargo test -p mobile-dioxus
-cargo mobile build --platform android
+
+# Nativo (local/CI manual-tag)
+(cd crates/mobile-dioxus && dx build --platform android --features mobile)
+(cd crates/mobile-dioxus && dx build --platform ios --features mobile)
 ```

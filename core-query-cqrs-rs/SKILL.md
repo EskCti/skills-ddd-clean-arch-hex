@@ -8,25 +8,25 @@ description: Criar queries CQRS Rust (leitura) na camada application. Usar quand
 
 ## Overview
 
-Queries em `application/find_<entity>_by_id.rs` ou `application/list_<bc>.rs` — struct implementando `UseCase<QueryInput, Output>` (não existe trait `Query` dedicado: queries e commands usam o mesmo `shared_kernel::UseCase`).
+Queries em `application/get_<entity>_by_id.rs` ou `application/list_<bc>.rs` — struct `<Verb><Entity>UseCase` implementando `UseCase<QueryInput, Output>` (não existe trait `Query` dedicado: queries e commands usam o mesmo `shared_kernel::UseCase`).
 
 ## Exemplo mínimo (query read-only)
 
 ```rust
 use shared_kernel::{DomainResult, UseCase};
 
-use crate::modules::customers::application::CustomerOutput;
+use crate::modules::customers::application::CustomerOutDTO;
 use crate::modules::customers::domain::ports::CustomerRepository;
 
-pub struct FindCustomerById {
+pub struct GetCustomerByIdUseCase {
     pub repository: Arc<dyn CustomerRepository>,
 }
 
-impl UseCase<Uuid, Option<CustomerOutput>> for FindCustomerById {
-    async fn execute(&self, id: Uuid) -> DomainResult<Option<CustomerOutput>> {
+impl UseCase<Uuid, Option<CustomerOutDTO>> for GetCustomerByIdUseCase {
+    async fn execute(&self, id: Uuid) -> DomainResult<Option<CustomerOutDTO>> {
         match self.repository.find_by_id(id).await? {
             None => Ok(None),
-            Some(customer) => Ok(Some(CustomerOutput::from(&customer))),
+            Some(customer) => Ok(Some(CustomerOutDTO::from(&customer))),
         }
     }
 }
@@ -35,8 +35,8 @@ impl UseCase<Uuid, Option<CustomerOutput>> for FindCustomerById {
 ## Guidelines
 
 - Read-only; sem mutar aggregate.
-- Pode retornar DTO diretamente (`CustomerOutput::from` — ver `core-dto-rs`).
-- Mesmas regras de namespace que use cases: `modules::<bc>::application::<Name>`.
+- Pode retornar DTO diretamente (`CustomerOutDTO::from` — ver `core-dto-rs`).
+- Mesmas regras de namespace e sufixo `UseCase` que use cases (`modules::<bc>::application::<Name>`); siga o `AGENTS.md` do crate se houver convenção específica.
 
 ## Global Standards
 

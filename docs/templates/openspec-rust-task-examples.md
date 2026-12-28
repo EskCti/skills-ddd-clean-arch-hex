@@ -20,50 +20,50 @@
 ### 1. Domínio Rust — Customers
 - [ ] `domain:vo` Email e Cpf (~2h)
   - **Agent:** `Core Value Object (Rust)`
-  - **Prompt:** "Crie Email e Cpf em modules/customers/domain/value_objects/. Re-export como domain::Email e domain::Cpf."
+  - **Prompt:** "Crie Email e Cpf em modules/customers/domain/value_objects.rs (ou value_objects/). Re-export como domain::Email e domain::Cpf."
 
 - [ ] `domain:entity` Customer (~2h)
   - **Agent:** `Core Entity (Rust)`
-  - **Prompt:** "Crie Customer em domain/entity.rs. Aggregate root com create() → Result e métodos de domínio."
+  - **Prompt:** "Crie Customer em domain/customer.rs ou domain/entities.rs (siga o AGENTS.md). Aggregate root com try_new() → DomainResult e métodos de domínio."
   - **Dependencies:** `domain:vo:email`, `domain:vo:cpf`
 
 - [ ] `domain:service` CpfUniquenessPolicy (~1h)
   - **Agent:** `Core Domain Service (Rust)`
-  - **Prompt:** "Crie CpfUniquenessPolicy em domain/services/ validando CPF único entre Customer. Sem I/O."
+  - **Prompt:** "Crie CpfUniquenessPolicy em domain/services.rs (ou services/) validando CPF único entre Customer. Sem I/O."
   - **Dependencies:** `domain:entity:customer`, `domain:vo:cpf`
 
 - [ ] `domain:repository` CustomerRepository port (~1h)
   - **Agent:** `Core Repository (Rust)`
-  - **Prompt:** "Trait CustomerRepository async em domain/ports/repository.rs. save, find_by_id → Result."
+  - **Prompt:** "Trait CustomerRepository async em domain/ports.rs (ou ports/repository.rs). save, find_by_id → DomainResult."
 
 ### 2. Aplicação Rust — Customers
-- [ ] `app:dto` CreateCustomerInput / CustomerOutput (~1h)
+- [ ] `app:dto` CreateCustomerInDTO / CustomerOutDTO (~1h)
   - **Agent:** `Core DTO (Rust)`
-  - **Prompt:** "DTOs em application/dto.rs com serde Input/Output."
+  - **Prompt:** "DTOs em application/dto.rs com serde InDTO/OutDTO."
 
-- [ ] `app:usecase` CreateCustomer (~2h)
+- [ ] `app:usecase` CreateCustomerUseCase (~2h)
   - **Agent:** `Core Use Case (Rust)`
-  - **Prompt:** "CreateCustomer implementando UseCase. Arc<dyn CustomerRepository>. Usar CpfUniquenessPolicy."
+  - **Prompt:** "CreateCustomerUseCase implementando UseCase. Arc<dyn CustomerRepository>. Usar CpfUniquenessPolicy."
   - **Dependencies:** `domain:repository`, `domain:service:cpf-policy`, `app:dto`
 
-- [ ] `app:query` FindCustomerById (~1h)
+- [ ] `app:query` GetCustomerByIdUseCase (~1h)
   - **Agent:** `Core Query CQRS (Rust)`
-  - **Prompt:** "Query read-only FindCustomerById em application/find_customer_by_id.rs."
+  - **Prompt:** "Query read-only GetCustomerByIdUseCase em application/get_customer.rs retornando CustomerOutDTO."
 
 ### 3. Infraestrutura Rust — Customers
 - [ ] `infra:migration` create_customers (~1h)
   - **Agent:** `Config SQLx (Rust)`
   - **Prompt:** "Migration Postgres para tabela customers. sqlx migrate run."
 
-- [ ] `infra:persistence` CustomerRepositorySqlx (~2h)
+- [ ] `infra:persistence` CustomerSqlxRepository (~2h)
   - **Agent:** `Backend Data (Rust)`
-  - **Prompt:** "CustomerRepositorySqlx + CustomerRecord separado de domain::Customer."
+  - **Prompt:** "CustomerSqlxRepository + CustomerRecord separado de domain::Customer."
   - **Dependencies:** `domain:repository`, `infra:migration`
 
 ### 4. Interface Rust — Customers
 - [ ] `interface:controller` POST/GET customers (~2h)
   - **Agent:** `Backend Controller (Rust)`
-  - **Prompt:** "Handlers Axum: POST /customers (201), GET /customers/{id} (404). Delegar use cases."
+  - **Prompt:** "Handlers Axum em interfaces/http/handlers.rs e rotas em mod.rs/routes.rs: POST /customers (201), GET /customers/{id} (404). Delegar use cases."
   - **Dependencies:** `app:usecase`, `app:query`
 
 ### 5. Qualidade

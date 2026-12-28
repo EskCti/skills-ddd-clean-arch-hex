@@ -8,13 +8,14 @@ description: Criar use cases Rust implementando shared_kernel::UseCase. Usar qua
 
 ## Overview
 
-Use cases em `application/<verb>_<entity_snake>.rs` — struct `CreateCustomer` implementando `UseCase<CreateCustomerInput, CustomerOutput>`.
+Use cases em `application/<verb>_<entity_snake>.rs` — struct `CreateCustomerUseCase` implementando `UseCase<CreateCustomerInDTO, CustomerOutDTO>`.
 
 ## Guidelines
 
 - Injetar `Arc<dyn CustomerRepository>` (port, não adapter concreto).
 - Orquestrar domínio; retornar `DomainResult`.
-- Nome do use case **sem** sufixo `UseCase` redundante se o módulo já é `application` (`CreateCustomer`, não `CreateCustomerUseCase` — opcional, preferir nome curto).
+- Nome com sufixo `UseCase` (convenção da casa — ex.: `LoginUseCase`, `GetHealthDashboardUseCase`, `CreateCustomerUseCase`); siga o `AGENTS.md` do crate se houver convenção específica.
+- DTOs de entrada/saída em `application/dto.rs` (`InDTO`/`OutDTO`, ver `core-dto-rs`).
 
 ## Workflow
 

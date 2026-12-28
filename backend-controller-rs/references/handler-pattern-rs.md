@@ -51,7 +51,7 @@ use axum::Json;
 use serde::Serialize;
 
 use crate::AppState;
-use crate::modules::customers::application::{CreateCustomer, CreateCustomerInput};
+use crate::modules::customers::application::{CreateCustomerInDTO, CreateCustomerUseCase};
 
 #[derive(Serialize)]
 pub struct CustomerResponse {
@@ -60,9 +60,9 @@ pub struct CustomerResponse {
 
 pub async fn create_customer(
     State(state): State<AppState>,
-    Json(input): Json<CreateCustomerInput>,
+    Json(input): Json<CreateCustomerInDTO>,
 ) -> Result<(StatusCode, Json<CustomerResponse>), (StatusCode, Json<ErrorResponse>)> {
-    let use_case = CreateCustomer {
+    let use_case = CreateCustomerUseCase {
         repository: state.repository.clone(),
     };
     match use_case.execute(input).await {
@@ -87,13 +87,13 @@ use shared_kernel::{DomainError, DomainErrors};
 use uuid::Uuid;
 
 use crate::AppState;
-use crate::modules::customers::application::FindCustomerById;
+use crate::modules::customers::application::GetCustomerByIdUseCase;
 
 pub async fn find_customer_by_id(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> Result<(StatusCode, Json<CustomerResponse>), (StatusCode, Json<ErrorResponse>)> {
-    let query = FindCustomerById {
+    let query = GetCustomerByIdUseCase {
         repository: state.repository.clone(),
     };
     match query.execute(id).await {

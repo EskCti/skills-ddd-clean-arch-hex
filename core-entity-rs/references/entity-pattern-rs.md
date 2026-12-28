@@ -1,6 +1,6 @@
 # Entity — Rust
 
-Path: `modules/<bc>/domain/entity.rs`
+Path: `modules/<bc>/domain/<entity>.rs` ou `domain/entities.rs` (flat por BC; siga o `AGENTS.md` do crate)
 
 Failures: `Err(DomainErrors)` — sempre a lista completa. Combine VOs antes de construir a entidade.
 

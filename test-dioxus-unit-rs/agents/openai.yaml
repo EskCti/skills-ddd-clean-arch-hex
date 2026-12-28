@@ -1,4 +1,4 @@
 interface:
   display_name: 'Test Dioxus Unit (Rust)'
-  short_description: 'Testes unitários domain+app (≥95%) e componentes com dioxus-testing'
-  default_prompt: 'Escreva testes unitários do app Dioxus: domain/application ≥95% e componentes com dioxus-testing. Mocks de ports (mockall/fake). Consultar references/dioxus-unit-pattern.md.'
+  short_description: 'Testes domain+app (≥95%) e render tests Dioxus 0.7 com dioxus-ssr'
+  default_prompt: 'Escreva testes unitários do app Dioxus 0.7: domain/application ≥95% e render tests com dioxus-ssr + VirtualDom. Sem dioxus-testing; mocks de ports com fakes. Consultar references/dioxus-unit-pattern.md.'
