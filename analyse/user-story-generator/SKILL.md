@@ -44,3 +44,11 @@ Markdown com:
 ## Exemplo
 - input: `RF-004: O vendedor pode aplicar desconto de até 10% por item no pedido.`
 - output: Story "Como vendedor, quero aplicar desconto por item no pedido, para fechar vendas com margem negociada" — GWT: Given um pedido com item de R$ 100, When aplico desconto de 10%, Then total do item é R$ 90; Given desconto de 15%, When aplico, Then sistema rejeita com mensagem "máximo 10%".
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.

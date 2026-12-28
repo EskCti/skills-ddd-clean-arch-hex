@@ -42,3 +42,11 @@ Markdown com:
 ## Exemplo
 - input: `Requisitos RF-001…RF-010 e suíte de testes do módulo de pedidos.`
 - output: Matriz com 10 requisitos; RF-007 sem teste (órfão); teste T-042 sem requisito (provável funcionalidade legada); impacto de alterar RF-003: afeta OrderService, 4 testes, 1 doc.
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.

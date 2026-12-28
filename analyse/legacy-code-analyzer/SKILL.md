@@ -46,3 +46,15 @@ Relatório em Markdown com:
 ## Exemplo
 - input: `Analise o diretório /legacy/invoice/ (PHP) e extraia os requisitos do fluxo de emissão de nota.`
 - output: Fichas RF-001…RF-0n com origem, descrição, critérios; RN (ex.: "RN-003: desconto máximo de 10% por item"); mapa de acoplamento entre classes; dívidas com prioridade.
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.
+
+## Quando o legado é Protheus
+
+Use `req-protheus-discovery` para o inventário específico (fontes ADVPL/TLPP, dicionário SX2/SX3/SIX/SX7, pontos de entrada, jobs e integrações) e esta skill para a leitura genérica de regras e acoplamentos. A saída alimenta `req-protheus-migration-strategy`.

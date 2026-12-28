@@ -450,6 +450,23 @@ Skills para análise de sistemas existentes, modelagem DDD, estratégia de migra
 - `req-migration-strategy`: definir a **estratégia de migração de legado** para DDD/Clean Architecture — Strangler Fig, sequência por BC, Anti-Corruption Layer (ACL) e plano de coexistência
 - `req-agile-planning`: organizar requisitos em épicos, stories e tasks DDD, com referência aos **skills TS/KT/CS deste repositório** para implementação
 
+### Skills de Modernização Protheus/ADVPL/TLPP
+
+Skills para modernizar ambiente **Totvs Protheus** com DDD e arquitetura limpa, sem parar a operação:
+
+- `req-protheus-discovery`: inventário de fontes ADVPL/TLPP, dicionário (SX2/SX3/SIX/SX7), pontos de entrada, jobs e integrações, com regras implícitas traduzidas para DDD
+- `req-protheus-migration-strategy`: estratégia Strangler Fig — o que fica no ERP, o que vira API TLPP, o que vira microsserviço, cutover e rollback
+- `backend-protheus-api-tlpp`: API REST em TLPP com contrato OpenAPI, segurança, idempotência e respeito às transações do ERP
+- `core-protheus-anticorruption`: camada anticorrupção entre domínio moderno e tabelas do ERP, com value objects fiscais
+- `test-protheus-contract`: testes de contrato e homologação da fronteira com o ERP (rejeição fiscal, crédito, estoque, idempotência)
+- Agente `protheus-modernization-lead` (`.opencode/agent/`): orquestra discovery → estratégia → modelagem → implementação → testes
+
+Regra do conjunto: análise antes de código e nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota).
+
+### Skills de Análise (`analyse/`)
+
+Camada de análise especialista com 12 skills agnósticas de linguagem — elicitação, stakeholders, legado, domínio, arquitetura, RNF, migração, priorização, stories, impacto, rastreabilidade e gate de qualidade. Levantamento completo, papel de cada skill e encaixe no fluxo em [`analyse/README.md`](analyse/README.md).
+
 ### Skills utilitárias (OpenSpec)
 
 Também existem skills utilitárias para fluxo OpenSpec:

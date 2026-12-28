@@ -47,3 +47,11 @@ Markdown com:
 ## Exemplo
 - input: `Iniciativas: (1) API pública de consulta (valor alto, esforço médio), (2) migração de banco (valor médio, esforço alto, risco alto), (3) exportar relatório CSV (valor baixo, esforço baixo).`
 - output: Must: (1); Quick win: (3) — entregar primeiro; (2) fase 2 com janela de risco; Won't/adiar: itens sem sponsor.
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.

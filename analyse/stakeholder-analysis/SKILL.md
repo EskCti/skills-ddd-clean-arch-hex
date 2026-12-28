@@ -43,3 +43,11 @@ Markdown com:
 ## Exemplo
 - input: `Projeto de modernização do ERP interno: patrocinador (diretor), gerente de vendas, operação de caixa, TI, auditoria.`
 - output: Gerente de vendas (alto poder, alto interesse → gerenciar de perto); operação de caixa (baixo poder, alto interesse → manter informado, testes de usabilidade); auditoria (alto poder, baixo interesse → manter satisfeito, requisitos de compliance); conflito: operação quer rapidez vs auditoria quer trilhas completas → mediação com critérios de desempenho mensuráveis.
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.

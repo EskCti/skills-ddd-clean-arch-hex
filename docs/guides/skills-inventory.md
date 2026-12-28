@@ -147,6 +147,14 @@ Padrão de estilização: **Tailwind CSS** (`skills-standards.md §4.1`).
 | `req-migration-strategy` | estratégia de migração de legado (Strangler Fig, ACL) | plano de migração/coexistência |
 | `req-agile-planning` | backlog com épicos (BCs), stories e tasks por camada (Agent + Prompt) | `backlog.md`, `epics-summary.md`, `sprint-plan.md`, `delivery-profile.md` |
 
+| `req-protheus-discovery` | inventário Protheus (ADVPL/TLPP, SX2/SX3/SIX/SX7, PE, jobs, integrações) | `protheus-inventory.md` |
+| `req-protheus-migration-strategy` | modernização Protheus via Strangler Fig (fica/API TLPP/microsserviço, cutover, rollback) | `migration-strategy.md` |
+| `backend-protheus-api-tlpp` | API REST TLPP com contrato OpenAPI, segurança e idempotência | código TLPP, OpenAPI |
+| `core-protheus-anticorruption` | camada anticorrupção domínio moderno × tabelas do ERP, VOs fiscais | portas, adapter, testes |
+| `test-protheus-contract` | testes de contrato/homologação da fronteira com o ERP | suíte, evidências, checklist |
+
+Agente `protheus-modernization-lead` (`.opencode/agent/`): orquestra o conjunto acima. Regra: análise antes de código; nunca inventar valor fiscal.
+
 **Governança dos `req-*`** (adicionada no merge do upstream):
 
 - `req-discovery`: **Registro de Regras de Negócio** (desacoplado) + **Registro de Dúvidas e Pendências** (matriz de controle).

@@ -47,3 +47,11 @@ Markdown com:
 ## Exemplo
 - input: `RF-003: "O sistema deve ser rápido para consultas."`
 - output: Rejeitado — Ambiguidade ("rápido" sem métrica); Verificabilidade falha; correção sugerida: "RF-003: consultas de pedido retornam em p95 < 500ms (teste de carga com 50 usuários)".
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.
