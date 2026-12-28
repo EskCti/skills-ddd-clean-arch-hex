@@ -8,19 +8,19 @@ description: Criar handlers e rotas Axum (HTTP) Rust. Usar quando o pedido envol
 
 ## Overview
 
-Handlers finos em `interfaces/http/handlers.rs`, rotas em `routes.rs` — delegam a use cases da camada `application`.
+Handlers finos em `interfaces/http/handlers.rs` e rotas em `interfaces/http/mod.rs` (ou `routes.rs` quando o BC separar) — delegam a use cases da camada `application`.
 
 ## Guidelines
 
 - Ler `references/handler-pattern-rs.md` antes de implementar.
 - Mapear `DomainResult<_>` (`Err(DomainErrors)`) → `400 { "errors": [...] }` com a **lista completa** (§5.1), `404` para `None`, `500` para erros internos — usando `ErrorResponse` tipado e `StatusCode`.
 - Extrair `State<AppState>` com ports injetados no composition root (`Arc<dyn ...>`); não receber `PgPool` nem instanciar repositório no handler.
-- Prefixo de rota por BC: `/customers`, `/auth`.
+- Prefixo de rota por BC: `/customers`, `/auth`, `/api/projects`.
 - Sem sqlx nem regras de domínio no handler.
 
 ## Workflow
 
-1. Definir rotas em `interfaces/http/routes.rs`.
+1. Definir rotas no módulo HTTP do BC (`interfaces/http/mod.rs` ou `routes.rs`).
 2. Implementar handlers async (thin, delegando ao use case).
 3. Merge router no `api::router`.
 4. E2E com `tower::ServiceExt` — `test-e2e-rs`.

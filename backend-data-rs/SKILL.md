@@ -8,7 +8,7 @@ description: Implementar adapters sqlx (persistência) Rust. Usar quando o pedid
 
 ## Overview
 
-Adapters em `infrastructure/persistence/<entity>_repository_sqlx.rs` — struct `CustomerRepositorySqlx` implementa `domain::ports::CustomerRepository`.
+Adapters em `infrastructure/` (flat, ex.: `sqlx_customer_repository.rs` → `CustomerSqlxRepository`, ou `infrastructure/persistence/<entity>_repository_sqlx.rs` → `CustomerRepositorySqlx`) implementando `domain::ports::CustomerRepository`. Siga o `AGENTS.md` do crate.
 
 ## Guidelines
 
@@ -16,6 +16,7 @@ Adapters em `infrastructure/persistence/<entity>_repository_sqlx.rs` — struct 
 - Mapeamento explícito `record.to_domain()` / `Customer::to_record()`.
 - Converter erros sqlx → `DomainError` / `AppError`.
 - Sem Axum neste layer.
+- Adapter com nome distinto do port (ex.: `UserSqlxRepository`/`CustomerRepositorySqlx`).
 
 ## Workflow
 

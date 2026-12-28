@@ -1,6 +1,6 @@
 # Value Object — Rust
 
-Path: `crates/api/src/modules/customers/domain/value_objects/email.rs`
+Path: `crates/api/src/modules/customers/domain/value_objects.rs` ou `domain/value_objects/email.rs` (siga o `AGENTS.md` do crate)
 
 ```rust
 use shared_kernel::{DomainError, DomainErrors, DomainResult, ValueObject};

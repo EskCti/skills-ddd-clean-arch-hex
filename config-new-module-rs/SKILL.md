@@ -19,6 +19,8 @@ modules/customers/
   interfaces/http/
 ```
 
+> O template gera subpastas por tipo; se o projeto usar layout **flat por BC** (ex.: `domain/entities.rs`, `domain/value_objects.rs`, `domain/ports.rs`, `application/dto.rs` com `InDTO`/`OutDTO` e `<Verb><Entity>UseCase`), siga o `AGENTS.md` do crate. Em ambos, o path lógico não pode ter submódulo redundante (`domain::Customer`, não `domain::customer::Customer`).
+
 ## Workflow
 
 1. Confirmar workspace bootstrap (`config-project-rs`).
