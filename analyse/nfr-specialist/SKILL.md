@@ -42,3 +42,15 @@ Markdown com:
 ## Exemplo
 - input: `Sistema legado de vendas; cliente exige "sistema rápido" e dados de cartão seguros.`
 - output: RNF-001 Desempenho — checkout p95 < 500ms (load test com 50 usuários); RNF-002 Segurança — dados de pagamento nunca persistidos em texto claro (PCI-DSS); RNF-003 Disponibilidade — 99,5% mensal (SLO), monitoramento de uptime.
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.
+
+## Quando o legado é Protheus
+
+Inclua RNF de integração com o ERP: janela de fechamento, concorrência em rotina padrão, idempotência de escrita e disponibilidade do ambiente Protheus.

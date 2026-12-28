@@ -47,3 +47,15 @@ Relatório Markdown com:
 ## Exemplo
 - input: `Avalie a arquitetura de /legacy/order-service (Java/Spring).`
 - output: "Violação Clean-1 (alta): OrderController.java:40 cria OrderRepository diretamente"; "Ciclo: OrderService ↔ OrderRepository ↔ OrderMapper"; "Coesão baixa em OrderService (7 responsabilidades)"; recomendação: extrair use cases `CreateOrder`/`CancelOrder` com port `OrderRepository`.
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.
+
+## Quando o legado é Protheus
+
+Avalie também a fronteira com o ERP: API TLPP (`backend-protheus-api-tlpp`), camada anticorrupção (`core-protheus-anticorruption`) e pontos de entrada frágeis do inventário de `req-protheus-discovery`.

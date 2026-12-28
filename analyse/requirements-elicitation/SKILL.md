@@ -46,3 +46,11 @@ Markdown com:
 ## Exemplo
 - input: `Anotações da reunião com a gerência: "o desconto é de até 10% para clientes antigos, mas o gerente pode aprovar mais".`
 - output: RN-001 "Desconto padrão ≤ 10% para clientes com 12+ meses"; RN-002 "Aprovação do gerente permite desconto acima de 10% (registrar autorizador)"; pendência: "qual o teto com aprovação gerencial?"; pergunta sugerida para próxima reunião.
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.

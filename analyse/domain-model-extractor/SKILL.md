@@ -46,3 +46,15 @@ Documento Markdown com:
 ## Exemplo
 - input: `Extraia o modelo de domínio do módulo de vendas em /legacy/sales (C#).`
 - output: Contexto `Vendas` (core) com agregado `Pedido` (raiz, invariantes: total ≥ 0, status válido), VO `Dinheiro` (centavos), serviço `CalculadoraDeDesconto`, glossário ("pedido → Order", "cancelamento → status Canceled"), context map com `Estoque` (partnership).
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.
+
+## Quando o legado é Protheus
+
+Parta do inventário de `req-protheus-discovery`: tabelas e campos customizados (Z/Y) viram candidatos a entidade/VO, e a camada `core-protheus-anticorruption` protege o domínio dos nomes do ERP.

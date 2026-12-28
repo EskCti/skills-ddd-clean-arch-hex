@@ -49,3 +49,15 @@ Markdown com:
 ## Exemplo
 - input: `Monolito PHP com pedidos + estoque; queremos migrar para Kotlin/Ktor mantendo o legado em produção.`
 - output: Strangler Fig com ACL; fase 1: porta HTTP `GET /api/v1/orders` interceptada e delegada ao novo serviço; fase 2: criação de pedidos com dual-write (legado lê, novo escreve); fase 3: estoque; rollback por rota; risco: sincronização de IDs entre sistemas (mitigado com mapa de IDs na ACL).
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.
+
+## Quando o legado é Protheus
+
+Combine com `req-protheus-migration-strategy` (o que fica no ERP, o que vira API TLPP, o que vira microsserviço, cutover e rollback) e valide a fronteira com `test-protheus-contract`.

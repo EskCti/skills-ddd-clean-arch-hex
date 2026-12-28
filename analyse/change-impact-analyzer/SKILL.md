@@ -48,3 +48,11 @@ Markdown com:
 ## Exemplo
 - input: `Mudança: adicionar obrigatoriedade de CPF no checkout. Requisitos existentes: checkout anônimo, cupom, integração com gateway.`
 - output: Impacto direto: RF-checkout, RF-cadastro; cadeia: gateway (dados de pagamento), testes de checkout (12), docs de privacidade (LGPD); esforço médio; atraso estimado 1 semana; custo de oportunidade: adia otimização do carrinho; recomendação: aceitar com particionamento (CPF opcional na 1ª entrega).
+
+## Governança (padrão do repositório)
+
+- Análise antes de código: a saída desta skill é artefato de decisão, não implementação.
+- Dúvida vira **pergunta aberta registrada**, nunca suposição silenciosa.
+- Nunca inventar valor fiscal (NCM, CFOP, CSOSN, TES, alíquota); em contexto Protheus, o valor vem da parametrização da empresa.
+- Segredo (senha, token, string de conexão) nunca entra em artefato, log ou commit.
+- Artefatos seguem o formato comum: registro de regras de negócio, dúvidas/pendências, rastreabilidade objetivo → requisito → teste e gate de qualidade antes da aprovação.
