@@ -312,8 +312,8 @@ Layout obrigatório: `config-shared-core-rs/references/rust-namespace-layout.md`
 - `core-dto-rs` / `core-use-case-rs` / `core-query-cqrs-rs`
 
 **Infra e interface:**
-- `backend-data-rs`: adapters `*RepositorySqlx` + `CustomerRecord`
-- `backend-controller-rs`: handlers Axum em `interfaces/http`
+- `backend-data-rs`: adapters sqlx (`*SqlxRepository`/`*RepositorySqlx`) + `CustomerRecord`
+- `backend-controller-rs`: handlers Axum em `interfaces/http` (`mod.rs`/`routes.rs` + `handlers.rs`)
 - `api-docs-rs`: OpenAPI/Swagger via utoipa (DTOs + handlers, `/docs`)
 - `test-unit-rs` / `test-e2e-rs`: domain+app e integração HTTP
 
@@ -323,11 +323,11 @@ Layout obrigatório: `config-shared-core-rs/references/rust-namespace-layout.md`
 
 ### Skills Mobile Dioxus (sufixo `-dioxus-rs`) — Rust mobile (iOS + Android)
 
-Skills para apps mobile **Dioxus** no mesmo workspace Cargo do backend Axum, com Clean Architecture por feature (`domain` / `application` / `infrastructure` / `presentation`) e `shared_kernel::DomainResult` compartilhado:
+Skills para apps mobile **Dioxus 0.7** (`dx`) no mesmo workspace Cargo do backend Axum, com Clean Architecture por feature (`domain` / `application` / `infrastructure` / `presentation`) e `shared_kernel::DomainResult` compartilhado:
 
 **Bootstrap e infra:**
-- `config-mobile-dioxus-rs`: bootstrap do crate `mobile-dioxus` (cargo-mobile, iOS + Android) + layout de namespaces
-- `config-dioxus-cicd-rs`: CI/CD mobile — build Android (AAB) e iOS (IPA), assinatura e publicação em stores
+- `config-mobile-dioxus-rs`: bootstrap do crate `mobile-dioxus` (Dioxus 0.7.10, features `default`/`desktop`/`mobile`, CLI `dx`) + layout de namespaces
+- `config-dioxus-cicd-rs`: CI/CD mobile — gate de cobertura/fronteiras no PR e builds nativos Android/iOS opcionais (manual/tag, `dx`, sem assinatura no PR)
 
 **Apresentação:**
 - `core-dioxus-screen-rs`: telas com UI (component) separada da lógica (hook/use case), erros em lista completa
@@ -337,14 +337,14 @@ Skills para apps mobile **Dioxus** no mesmo workspace Cargo do backend Axum, com
 
 **Domínio e integração:**
 - `core-dioxus-native-access-rs`: abstração de APIs nativas (câmera, GPS, storage, notificações) via ports com mocks
-- `backend-dioxus-api-client-rs`: cliente HTTP tipado (reqwest) com `Result<_, ApiError>` preservando `{ errors: [...] }`, retry e caching
+- `backend-dioxus-api-client-rs`: cliente HTTP tipado (reqwest + rustls) com `Result<_, ApiError>` preservando `{ errors: [...] }`, retry GET 5xx/timeout e `204`/`401`
 
 **Qualidade:**
-- `test-dioxus-unit-rs`: testes unitários (domain+app ≥95%) e de componentes com `dioxus-testing`
-- `test-dioxus-e2e-rs`: E2E de fluxos críticos (login, listagem, CRUD) com simulação de interação
+- `test-dioxus-unit-rs`: testes unitários (domain+app ≥95%) e render tests com `dioxus-ssr` + `VirtualDom`
+- `test-dioxus-e2e-rs`: E2E de contrato contra stub Axum em porta efêmera (sem Postgres/device)
 
 **Orquestração full-stack:**
-- `config-fullstack-rust-rs`: monorepo Axum + Leptos + Dioxus com Shared Kernel compartilhado e geração de clientes HTTP a partir das rotas Axum
+- `config-fullstack-rust-rs`: monorepo Axum + Leptos + Dioxus 0.7 com Shared Kernel e clientes HTTP tipados alinhados às rotas Axum
 
 ### Skills Java (sufixo `-java`) — backend Spring Boot
 
